@@ -1,0 +1,169 @@
+# Kachei — Page Inventory
+
+Every screen in v1, grouped by audience. Phase column = the roadmap phase that builds it.
+
+**Conventions**
+- Prefixes carry the role guard: `/customer/*` (`role:customer`), `/vendor/*` (`role:vendor`), `/admin/*` (`role:admin`), `/support/*` (`role:support,admin`).
+- One Inertia page component per route, in `resources/js/Pages/<Area>/<Name>.vue`.
+- Shared layouts in `resources/js/Layouts/`: `PublicLayout`, `CustomerLayout`, `VendorLayout`, `AdminLayout` (also reused by `/support/*` with `RoleNav` filtering), `AuthLayout`.
+- Every table has: empty state, loading skeleton, 403 state, and mobile card fallback.
+- **Auth route ownership:** `GET/POST /login`, `POST /logout`, `GET/POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password`, `GET /verify-email`, `GET /verify-email/{id}/{hash}` and `POST /verification-notification` are registered by **Fortify** — never declare them in `routes/web.php`. `GET/POST /register`, `GET/POST /register/vendor` and `/verify-phone` are app-owned.
+
+---
+
+## 1. Public
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 1 | Home | `GET /` | 1/4/7 | Phase 1 ports the existing static landing page to `Public/Home.vue`; Phase 4 adds the search box, category grid and featured vendors; Phase 7 adds the published-review top-rated section |
+| 2 | How It Works | `GET /how-it-works` | 1 | Three-step explainer for customers and vendors |
+| 3 | All Categories | `GET /categories` | 3 | Full category tree with vendor counts |
+| 4 | Category Detail | `GET /categories/{category:slug}` | 3 | Subcategories, filtered vendor/service list, sort control |
+| 5 | Search Results | `GET /search` | 4/5/7 | Phase 4: keyword, category/area/price filters, relevance/price/distance/most-booked sort, map toggle, pagination. Phase 5 adds real availability filtering; Phase 7 adds published-rating filter/sort |
+| 6 | Vendor Public Profile | `GET /vendors/{vendor:slug}` | 2/4/5/7 | Phase 2 profile and verification; Phase 4 services/portfolio; Phase 5 actual availability; Phase 7 published reviews and rating summary; sticky book button |
+| 7 | About | `GET /about` | 1 | Company story, service area |
+| 8 | Contact | `GET /contact` | 1 | Contact form (rate-limited), support email/phone |
+| 9 | FAQ | `GET /faq` | 1 | Accordion, customer + vendor sections |
+| 10 | Terms of Service | `GET /terms` | 1 | Static legal copy |
+| 11 | Privacy Policy | `GET /privacy` | 1 | Static legal copy |
+| 12 | Cancellation Policy | `GET /cancellation-policy` | 5 | Policy windows and refund rules, driven by platform settings |
+| 13 | Login | `GET/POST /login` | 1 | Email/password, remember me, forgot link |
+| 14 | Register (Customer) | `GET/POST /register` | 1 | Name, email, phone, password, terms checkbox |
+| 15 | Register (Vendor) | `GET/POST /register/vendor` | 1 | Same account fields as customer; after email verification lands in the vendor area, where business details are collected during Phase 2 onboarding |
+| 16 | Forgot Password | `GET/POST /forgot-password` | 1 | Email form + sent confirmation |
+| 17 | Reset Password | `GET/POST /reset-password/{token}` | 1 | New password + confirmation |
+| 18 | Verify Email Notice | `GET /verify-email` | 1 | Resend link, change email |
+| 19 | Verify Email Result | `GET /verify-email/{id}/{hash}` | 1 | No screen — Fortify verifies server-side from the signed link and redirects into the app |
+| 20 | Verify Phone | `GET/POST /verify-phone` | 1 | 6-digit OTP input, resend timer, attempt counter |
+| 21 | Language Toggle | `POST /locale` | 10 | Switches locale, returns to previous page |
+
+## 2. Customer
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 22 | Customer Dashboard | `GET /customer` | 5 | Next appointment card, active bookings, quick rebook, unread messages |
+| 23 | Booking Wizard — Service & Add-ons | `GET /customer/services/{service}/book` | 5 | Service summary, add-on checkboxes, address picker |
+| 24 | Booking Wizard — Slot Picker | `GET /customer/bookings/create/{service}` | 5 | Calendar of real availability, duration-aware slots, notes |
+| 25 | Booking Created | `GET /customer/bookings/{booking}` | 5 | Request summary, awaiting vendor state, timeline |
+| 26 | My Bookings | `GET /customer/bookings` | 5 | Tabs: upcoming / completed / cancelled, filters, search |
+| 27 | Booking Detail | `GET /customer/bookings/{booking}` | 5 | Timeline, vendor card, address, price breakdown, chat entry, invoice, review CTA, cancel/reschedule |
+| 28 | Reschedule Booking | `GET/POST /customer/bookings/{booking}/reschedule` | 5 | Alternative slots, policy warning, confirmation |
+| 29 | Cancel Booking | `POST /customer/bookings/{booking}/cancel` | 5 | Reason select, refund preview from policy |
+| 30 | Accept/Reject Proposed Time | `POST /customer/bookings/{booking}/proposal/{proposal}` | 5 | Inline confirm dialog on booking detail |
+| 31 | Checkout | `GET /customer/bookings/{booking}/pay` | 6 | Full vs deposit choice, fee breakdown, gateway submit |
+| 32 | Payment Return | `GET /customer/payments/{payment}/return` | 6 | Verified result, receipt link, retry on failure |
+| 33 | Review Form | `GET/POST /customer/bookings/{booking}/review` | 7 | Stars, comment, photo upload, vendor name context |
+| 34 | Messages | `GET /customer/messages` | 7 | Thread list with unread counts |
+| 35 | Message Thread | `GET /customer/messages/{booking}` | 7 | Chat bubbles, attachments, polling/refresh |
+| 36 | Notifications | `GET /customer/notifications` | 7 | List, filters, mark read / all read |
+| 37 | Favorites | `GET /customer/favorites` | 4 | Saved vendors with quick book |
+| 38 | Raise Dispute | `GET/POST /customer/bookings/{booking}/dispute` | 8 | Reason, description, evidence upload |
+| 39 | Disputes | `GET /customer/disputes` | 8 | Open/resolved list |
+| 40 | Dispute Detail | `GET /customer/disputes/{dispute}` | 8 | Messages, status, resolution |
+| 41 | Profile Settings | `GET/PUT /customer/settings/profile` | 1 | Name, email, phone, avatar |
+| 42 | Addresses | `GET/POST/PUT/DELETE /customer/settings/addresses` | 1 | CRUD address cards, default toggle |
+| 43 | Security | `GET/PUT /customer/settings/security` | 1 | Change password, sessions, delete account request |
+| 44 | Notification Preferences | `GET/PUT /customer/settings/notifications` | 7 | Email/SMS toggles per event type |
+| 45 | Preferences | `GET/PUT /customer/settings/preferences` | 10 | Language, currency display |
+
+## 3. Vendor
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 46 | Onboarding — Business Info | `GET/POST /vendor/onboarding/business` | 2 | Business name, bio, photo, years of experience |
+| 47 | Onboarding — Service Area | `GET/POST /vendor/onboarding/area` | 2 | City/district/area multi-select, optional radius with map preview |
+| 48 | Onboarding — Documents | `GET/POST /vendor/onboarding/documents` | 2 | NID / trade license / certification uploads, per-file status |
+| 49 | Onboarding — Services | `GET/POST /vendor/onboarding/services` | 3 | Category picker, price model, duration, add-ons |
+| 50 | Onboarding — Availability | `GET/POST /vendor/onboarding/availability` | 5 | Weekly hours grid |
+| 51 | Onboarding — Review & Submit | `GET/POST /vendor/onboarding/review` | 2 | Summary, completeness checks, submit for verification |
+| 52 | Verification Status | `GET /vendor/verification` | 2 | Pending / approved / rejected + reasons + resubmit |
+| 53 | Vendor Dashboard | `GET /vendor` | 5 | Today's appointments, pending requests, earnings snapshot, rating trend, profile views |
+| 54 | Booking Inbox | `GET /vendor/bookings` | 5 | Tabs: requested / confirmed / in progress / completed / cancelled |
+| 55 | Booking Detail | `GET /vendor/bookings/{booking}` | 5 | Customer info, address, timeline, accept/decline/propose, start/complete, chat |
+| 56 | Availability | `GET/POST /vendor/availability` | 5 | Weekly windows, blocked ranges, override single date |
+| 57 | Services | `GET /vendor/services` | 3 | List with price, status, bookings count |
+| 58 | Create Service | `GET/POST /vendor/services/create` | 3 | Category, pricing model, duration, add-ons |
+| 59 | Edit Service | `GET/PUT /vendor/services/{service}` | 3 | Same + deactivate/delete |
+| 60 | Portfolio | `GET/POST/DELETE /vendor/portfolio` | 2 | Gallery grid, upload, reorder, captions |
+| 61 | Reviews | `GET /vendor/reviews` | 7 | Rating summary, review list, respond form, flagged notices |
+| 62 | Messages | `GET /vendor/messages` | 7 | Same as customer, vendor side |
+| 63 | Message Thread | `GET /vendor/messages/{booking}` | 7 | Chat |
+| 64 | Earnings | `GET /vendor/earnings` | 10 | Date range, earnings chart, booking volume, rating trend, CSV/PDF export |
+| 65 | Payouts | `GET /vendor/payouts` | 6 | Ledger: period, gross, commission, net, status |
+| 66 | Profile Settings | `GET/PUT /vendor/settings/profile` | 2 | Public profile fields, service area |
+| 67 | Documents | `GET/POST /vendor/settings/documents` | 2 | Verification docs + re-upload after rejection |
+| 68 | Notification Preferences | `GET/PUT /vendor/settings/notifications` | 7 | Email/SMS toggles |
+| 69 | Public Preview | `GET /vendor/preview` | 2 | Renders own public profile with a preview banner |
+| 70 | Disputes | `GET /vendor/disputes` | 8 | Same as customer, vendor side |
+
+## 4. Admin
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 71 | Admin Dashboard | `GET /admin` | 8 | KPI cards (bookings, gross revenue, commission, active vendors), charts, queues summary |
+| 72 | Analytics | `GET /admin/analytics` | 8 | Bookings over time, revenue, top categories, vendor performance, date range |
+| 73 | Verification Queue | `GET /admin/verifications` | 2 | Pending vendors, age, document count, bulk claim |
+| 74 | Verification Detail | `GET /admin/verifications/{vendor}` | 2 | Profile, documents viewer, approve/reject with reason |
+| 75 | Vendors | `GET /admin/vendors` | 8 | Filters: status, city, category, rating |
+| 76 | Vendor Detail | `GET /admin/vendors/{vendor}` | 8 | Profile, services, bookings, payments, reviews, suspend actions |
+| 77 | Users | `GET /admin/users` | 8 | Search, role filter, status filter |
+| 78 | User Detail | `GET /admin/users/{user}` | 8 | Profile, bookings, payments, reviews, suspend/ban, audit trail |
+| 79 | Categories | `GET /admin/categories` | 3 | Tree, drag reorder, create/edit/delete with usage guard |
+| 80 | Services | `GET /admin/services` | 3 | Browse all vendor services, deactivate policy violations |
+| 81 | Bookings | `GET /admin/bookings` | 8 | Filters: status, date, vendor, customer, payment state |
+| 82 | Booking Detail | `GET /admin/bookings/{booking}` | 8 | Full record: timeline, payments, chat (supervised), dispute link |
+| 83 | Payments | `GET /admin/payments` | 6 | Ledger with gateway refs, status, fees, refund action |
+| 84 | Payment Detail | `GET /admin/payments/{payment}` | 6 | Gateway payload, invoice link, refund form |
+| 85 | Payouts | `GET /admin/payouts` | 6 | Periods, per-vendor net, mark paid |
+| 86 | Review Moderation | `GET /admin/reviews` | 7 | Queue, flagged/pending/published tabs, publish/hide/delete with reason |
+| 87 | Disputes | `GET /admin/disputes` | 8 | Open/resolved, age, amount at stake |
+| 88 | Dispute Detail | `GET /admin/disputes/{dispute}` | 8 | Booking + chat log + payment side by side, resolution form + refund |
+| 89 | Content Reports | `GET /admin/reports` | 8 | Reports on reviews/messages/profiles, dismiss or act |
+| 90 | Audit Log | `GET /admin/audit-log` | 8 | Filterable append-only log: actor, action, subject, before/after |
+| 91 | Platform Settings | `GET/PUT /admin/settings` | 8 | Commission %, deposit %, cancellation window, reminder lead time, SMS/email toggles |
+| 92 | AI Matching | `GET /admin/ai-matching` | 9 | Model version, trained at, NDCG@10 vs baseline, feature weights, last eval report |
+
+## 5. Support
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 93 | Support Dashboard | `GET /support` | 8 | Assigned + unassigned disputes, SLA age |
+| 94 | Disputes | `GET /support/disputes` | 8 | Read + respond; refund actions require admin |
+| 95 | Dispute Detail | `GET /support/disputes/{dispute}` | 8 | Booking, chat log, payment (read-only), internal notes |
+| 96 | Bookings (read-only) | `GET /support/bookings` | 8 | Lookup by reference |
+| 97 | Users (read-only) | `GET /support/users` | 8 | Lookup, no editing |
+
+## 6. System Pages
+
+| # | Page | Route | Phase | Contents |
+|---|------|-------|-------|----------|
+| 98 | 403 | — | 1 | Branded, role-aware "go back" |
+| 99 | 404 | — | 1 | Branded, search box |
+| 100 | 419 | — | 1 | Session expired, refresh prompt |
+| 101 | 500 | — | 1 | Generic failure, support link |
+| 102 | Maintenance | — | 1 | Static |
+
+---
+
+## Route totals
+
+| Area | Screens |
+|------|---------|
+| Public + auth | 21 |
+| Customer | 24 |
+| Vendor | 25 |
+| Admin | 22 |
+| Support | 5 |
+| System | 5 |
+| **Total** | **102** |
+
+## Shared UI components (built in Phase 1, extended later)
+
+`AppHeader` · `AppFooter` · `RoleNav` · `FlashMessages` · `FormField` · `TextInput` · `SelectInput` · `Textarea` · `Checkbox` · `FileUpload` · `Button` · `Modal` · `ConfirmDialog` · `Table` · `Pagination` · `EmptyState` · `Badge` (role/status/verified) · `StatCard` · `StarRating` · `RatingBreakdown` · `BookingStatusTimeline` · `MoneyDisplay` (poisha → BDT) · `DateRangePicker` · `ChartCard` · `MapPanel` · `ChatBubble` · `Avatar` · `VerifiedBadge` · `NotificationBell` · `LanguageSwitcher`
+
+## Layout rules
+
+- Mobile-first: single column below `md`, sidebar layouts from `lg`.
+- `VendorLayout` and `AdminLayout` use a persistent sidebar; `CustomerLayout` uses bottom navigation on mobile.
+- Public pages never render authenticated chrome.
+- No page ships without: empty state, error state, and a keyboard-reachable primary action.
