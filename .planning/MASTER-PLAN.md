@@ -20,7 +20,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 | Area | Decision |
 |------|----------|
 | Backend | Laravel 13, PHP 8.3, Pest 5 |
-| Frontend | Inertia + Vue 3 + Tailwind 4 (no Livewire, no Blade pages) |
+| Frontend | Server-rendered Blade templates + plain HTML/CSS + Tailwind 4 + minimal vanilla JS (no Inertia, Vue, React, Livewire, or SPA) |
 | Roles | `customer`, `vendor`, `admin`, `support` — enum on `users` |
 | Money | Integer poisha, BDT only |
 | Payments | SSLCommerz sandbox first; bKash/Nagad behind the same interface |
@@ -33,8 +33,8 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 
 | # | Decision | Choice | Notes |
 |---|----------|--------|-------|
-| D1 | Auth backend | Laravel Fortify (headless) + app-owned Vue screens | Fortify owns login/logout, password reset and email verification; registration, phone OTP, roles, suspension and settings stay app-owned. Route ownership and collision rules: `phases/01-foundation-auth-roles/01-01-PLAN.md` §1.2–1.3 |
-| D2 | UI component approach | Hand-rolled Tailwind 4 components | Zero licensing cost, full control over mobile-first Vue 3 components |
+| D1 | Auth backend | Laravel Fortify (headless) + app-owned Blade views | Fortify owns login/logout, password reset and email verification; registration, phone OTP, roles, suspension and settings stay app-owned. Route ownership and collision rules: `phases/01-foundation-auth-roles/01-01-PLAN.md` §1.2–1.3 |
+| D2 | UI component approach | Hand-rolled Tailwind 4 Blade components + plain HTML/CSS | Zero licensing cost, reusable Blade components with `@props`/attribute bags, standard HTML forms, and minimal vanilla JS progressive enhancement for interactive widgets |
 | D3 | Map provider | Leaflet + OpenStreetMap | Free, no API key or billing required |
 | D4 | SMS provider | `SmsDriver` interface + `LogSmsDriver` | Log driver in dev/test; pluggable BD gateway or Twilio adapter for production |
 | D5 | Category approval | Per-category vendor approval (`vendor_categories`) | Admins approve which categories each vendor is verified to serve |
@@ -49,15 +49,15 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 Not a roadmap phase; a one-time preparation checklist.
 
 - [x] Approve D1–D8 for planning (Fortify auth engine, hand-rolled UI, map/SMS providers, category approval, AI training data, locale, and PDF engine)
-- [ ] Install approved Composer and npm packages
+- [ ] Install approved Composer packages (Phase 1: `laravel/fortify` only); reuse existing Tailwind 4/Vite tooling — no frontend framework packages
 - [ ] Configure `.env`: database, queue driver, mail driver, SMS log driver, filesystem disks (`public`, `private`)
 - [ ] Create storage disks: `private` (documents, invoices, review photos) and `public` (avatars, portfolio images)
 - [ ] Set app timezone to UTC, display timezone Asia/Dhaka at the edge
 - [ ] Set up Pest config, a test database, and a base `TestCase` helper for acting as each role
 - [ ] Set up CI: `pint --test`, `pest`, `npm run build`
-- [ ] Decide on a linter for Vue/JS (ESLint flat config) — optional but recommended before 100 pages exist
+- [ ] Keep `resources/js/app.js` as a small vanilla progressive-enhancement entry (optional ESLint if JS helpers grow beyond dialogs, countdowns, slot picker, and the Leaflet map); no SPA or component framework build step
 
-**Done when:** an empty Inertia page renders in the browser, `pest` runs green with zero tests, and CI passes. Phase 1 must not start until this checklist is complete.
+**Done when:** a server-rendered Blade page loads its compiled Tailwind CSS in the browser (no Vite manifest error), `pest` runs green with zero tests, and CI passes. Phase 1 must not start until this checklist is complete.
 
 ---
 
@@ -66,7 +66,7 @@ Not a roadmap phase; a one-time preparation checklist.
 **Goal:** a working shell with four roles and real authentication enforcement.
 
 **Deliverables**
-- Inertia + Vue app shell, five layouts, shared component set
+- Server-rendered Blade app shell, five layouts, shared Blade component set
 - Customer and vendor registration, login, logout, password reset, email verification
 - Phone OTP verification with expiry, attempt limits, and resend cooldown
 - Role middleware and policies on every authenticated route
@@ -80,7 +80,7 @@ Not a roadmap phase; a one-time preparation checklist.
 1. Role enum + `User` casts, relationships, and `isSuspended()` helper
 2. `EnsureRole` middleware registered on route groups in `routes/web.php`
 3. Registration flow split by role; vendor registration creates no vendor profile yet
-4. Fortify auth engine wired to Inertia views (login, logout, forgot/reset, email verify per D1); app-owned register, phone-OTP controllers and `/home` role dispatcher
+4. Fortify auth engine wired to app-owned Blade views (login, logout, forgot/reset, email verify per D1); app-owned register, phone-OTP controllers and `/home` role dispatcher returning `view(...)`
 5. `OtpService`: generate, hash, verify, consume; `SmsDriver` interface + `LogSmsDriver`
 6. Rate limiters: `register`, `login`, `otp-send`, `otp-verify`
 7. `AddressService` enforcing one default per user (transactional swap)
@@ -88,7 +88,7 @@ Not a roadmap phase; a one-time preparation checklist.
 9. `DemoSeeder` + factories for 4 roles
 10. Error page handlers
 
-**Frontend work:** pages 13–20, 41–43, 98–102; layouts; components listed in `.planning/PAGES.md`
+**Frontend work:** Blade views for pages 13–20, 41–43, 98–102; layouts; components listed in `.planning/PAGES.md`
 
 **Tests (feature)**
 - Customer and vendor registration paths diverge correctly
@@ -584,4 +584,4 @@ The execution order is strictly 1 → 10, matching the roadmap; Phase 10 depends
 
 ---
 
-*Plan authored 2026-12-14. No code written.*
+*Plan authored 2026-12-14. Updated 2026-12-15 to use server-rendered Blade templates, plain HTML/CSS, Tailwind 4, and minimal vanilla JS (no Inertia/Vue). No code written.*

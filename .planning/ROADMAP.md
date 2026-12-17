@@ -11,7 +11,7 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation, Auth & Roles** - Inertia/Vue shell, accounts, roles, policies, OTP, addresses
+- [ ] **Phase 1: Foundation, Auth & Roles** - Blade app shell, accounts, roles, policies, OTP, addresses
 - [ ] **Phase 2: Vendor Profiles & Verification** - Onboarding wizard, documents, admin review, verified badge
 - [ ] **Phase 3: Service Catalog** - Category tree, vendor services, pricing models, add-ons
 - [ ] **Phase 4: Search & Discovery** - Keyword search, filters, sorting, map view, favorites

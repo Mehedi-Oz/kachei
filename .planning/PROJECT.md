@@ -60,7 +60,7 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 
 ## Constraints
 
-- **Tech stack**: Laravel 13 (PHP 8.3+) + Inertia + Vue 3 + Tailwind 4 — decided; do not swap to Livewire or Blade-only.
+- **Tech stack**: Laravel 13 (PHP 8.3+) + Blade templates + Tailwind 4 + minimal vanilla JavaScript — decided; server-rendered plain HTML/CSS, no Inertia, Vue, React, or Livewire.
 - **Testing**: Pest 5 feature tests for auth, booking flow, payments, and policies — every phase ships with tests.
 - **Payments**: sandbox gateway only (SSLCommerz sandbox primary, bKash/Nagad as alternates); no real money in v1.
 - **SMS**: pluggable driver behind an interface; a log driver for local dev, a real Bangladeshi gateway or Twilio for production.
@@ -73,9 +73,9 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Laravel 13 + Inertia + Vue 3 (not Livewire) | Rich interactions needed for availability calendar, per-booking chat, and map search; one language for all UI logic | Approved for planning (not installed) |
+| Laravel 13 + Blade templates + Tailwind 4 + minimal vanilla JS (no Inertia/Vue/React/Livewire) | Server-rendered plain HTML/CSS keeps pages fast and light on mid-range Android phones and mobile data; standard HTML forms and progressive enhancement cover availability slots, chat refresh, and maps without an SPA | Decided — approved for planning (not installed) |
 | Auth engine = Laravel Fortify (headless), screens app-owned | Login, logout, password reset and email verification are the flows easiest to get subtly wrong; registration split, phone OTP, roles and suspension are the project-specific half and stay ours | — Approved (not installed) |
-| Tailwind 4 via Vite; hand-rolled UI components | Utility-first keeps the design system consistent; hand-rolled components avoid licensing cost and fit the mobile-first Vue UI | Approved for planning (not installed) |
+| Tailwind 4 via Vite; hand-rolled Blade components | Utility-first keeps the design system consistent; reusable Blade components with `@props` and attribute bags avoid licensing cost and fit the mobile-first plain HTML UI | Approved for planning (not installed) |
 | SSLCommerz sandbox as the first gateway | Hosted checkout covers bKash/Nagad/cards in one integration, and it is the common Bangladeshi default | Approved for planning (not integrated) |
 | AI flagship = Smart Vendor Matching (NDCG) | Self-contained ranking model with a real offline evaluation; no paid embedding API required to ship or measure | Approved for planning (not implemented) |
 | Role stored as an enum column on `users` | Four fixed roles, no per-tenant permissions; a full RBAC table would be over-engineering | Approved for planning |
@@ -87,8 +87,9 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 | Vendor category approval is per-category | Admins approve the categories each vendor is verified to serve | Approved for planning |
 | AI training data combines seeded history and live outcomes | Enables offline evaluation on fresh installs and can scale to real booking data | Approved for planning |
 | Default locale is English with Bangla toggle | English default with Bangla support persisted per user and session | Approved for planning |
+| Visual direction = "Sand & sage" (sand paper `#f4efe6`, deep olive `#4a5b43`, soft 20px cards, Nunito Sans) | Picked from three rendered pilots on the vendor profile plus a dense bookings table; the friendliest reading of "warm & human" that still holds up under table density | Approved — pilot lives in `resources/templates/sand-sage/` |
 | PDF engine = `barryvdh/laravel-dompdf` | Free PHP implementation without a Node/Chromium dependency | Approved for planning (not installed) |
 
 ---
 
-*Last updated: 2026-12-14 after project initialization*
+*Last updated: 2026-12-15 — frontend stack switched to server-rendered Blade/HTML/CSS with Tailwind 4 and minimal vanilla JS*

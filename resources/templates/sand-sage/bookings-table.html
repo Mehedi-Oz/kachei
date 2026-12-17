@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Bookings — table stress test | Kachei</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <link rel="stylesheet" href="../assets/styles/base.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">k</span>kachei</a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="profile.html">Public profile</a>
+        <a href="#">Dashboard</a>
+        <a href="#">Availability</a>
+        <a href="#">Earnings</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="link-login" href="#">Rafiq Hasan</a>
+        <a class="btn btn-ghost btn-sm" href="#">Log out</a>
+      </div>
+
+      <details class="menu">
+        <summary aria-label="Open menu"><svg class="icon"><use href="#i-menu"/></svg></summary>
+        <div class="menu-panel">
+          <a href="profile.html">Public profile</a>
+          <a href="#">Dashboard</a>
+          <a href="#">Availability</a>
+          <a href="#">Earnings</a>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="container">
+      <div class="page-head">
+        <h1>Bookings</h1>
+        <p>
+          Seven columns, five rows, the same Sand &amp; sage tokens. If the system can't hold
+          density like this, it won't hold the admin screens later.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filter bookings">
+          <button class="tab" role="tab" aria-current="true">All <span class="tab-count">42</span></button>
+          <button class="tab" role="tab">Requested <span class="tab-count">3</span></button>
+          <button class="tab" role="tab">Confirmed <span class="tab-count">6</span></button>
+          <button class="tab" role="tab">Completed <span class="tab-count">31</span></button>
+        </div>
+        <button class="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span>Search reference or customer</span>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <caption class="sr-only">Recent bookings for Rafiq Hasan</caption>
+          <thead>
+            <tr>
+              <th scope="col">Reference</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Service</th>
+              <th scope="col" aria-sort="descending">Date</th>
+              <th scope="col" class="cell-amount">Amount</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-ref" data-label="Reference">KC-2026-000418</td>
+              <td class="cell-customer" data-label="Customer">Nasrin Akter</td>
+              <td class="cell-service" data-label="Service">Fan installation</td>
+              <td class="cell-date" data-label="Date">12 Dec, 10:00</td>
+              <td class="cell-amount" data-label="Amount">৳850</td>
+              <td data-label="Status"><span class="badge badge-ok">Completed</span></td>
+              <td class="cell-action">
+                <button class="row-actions" aria-label="Actions for KC-2026-000418"><svg class="icon"><use href="#i-more"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-ref" data-label="Reference">KC-2026-000421</td>
+              <td class="cell-customer" data-label="Customer">Tanvir Ahmed</td>
+              <td class="cell-service" data-label="Service">Fault diagnosis</td>
+              <td class="cell-date" data-label="Date">12 Dec, 15:30</td>
+              <td class="cell-amount" data-label="Amount">৳900</td>
+              <td data-label="Status"><span class="badge badge-accent">In progress</span></td>
+              <td class="cell-action">
+                <button class="row-actions" aria-label="Actions for KC-2026-000421"><svg class="icon"><use href="#i-more"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-ref" data-label="Reference">KC-2026-000423</td>
+              <td class="cell-customer" data-label="Customer">Shahidul Islam</td>
+              <td class="cell-service" data-label="Service">Full rewiring</td>
+              <td class="cell-date" data-label="Date">13 Dec, 09:00</td>
+              <td class="cell-amount" data-label="Amount">On request</td>
+              <td data-label="Status"><span class="badge badge-warn">Pending request</span></td>
+              <td class="cell-action">
+                <button class="row-actions" aria-label="Actions for KC-2026-000423"><svg class="icon"><use href="#i-more"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-ref" data-label="Reference">KC-2026-000424</td>
+              <td class="cell-customer" data-label="Customer">Farhana Yasmin</td>
+              <td class="cell-service" data-label="Service">Light installation</td>
+              <td class="cell-date" data-label="Date">14 Dec, 11:00</td>
+              <td class="cell-amount" data-label="Amount">৳850</td>
+              <td data-label="Status"><span class="badge badge-neutral">Confirmed</span></td>
+              <td class="cell-action">
+                <button class="row-actions" aria-label="Actions for KC-2026-000424"><svg class="icon"><use href="#i-more"/></svg></button>
+              </td>
+            </tr>
+            <tr>
+              <td class="cell-ref" data-label="Reference">KC-2026-000425</td>
+              <td class="cell-customer" data-label="Customer">Mizanur Rahman</td>
+              <td class="cell-service" data-label="Service">Fault diagnosis</td>
+              <td class="cell-date" data-label="Date">15 Dec, 16:00</td>
+              <td class="cell-amount" data-label="Amount">৳450</td>
+              <td data-label="Status"><span class="badge badge-danger">Cancelled</span></td>
+              <td class="cell-action">
+                <button class="row-actions" aria-label="Actions for KC-2026-000425"><svg class="icon"><use href="#i-more"/></svg></button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-foot">
+        <span>Showing 5 of 42 bookings</span>
+        <div class="pager">
+          <button aria-label="Previous page"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+          <button aria-current="true">1</button>
+          <button>2</button>
+          <button>3</button>
+          <button aria-label="Next page"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Kachei · Dhaka</span>
+      <div class="footer-links">
+        <a href="profile.html">Vendor profile</a>
+        <a href="../index.html">Design overview</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

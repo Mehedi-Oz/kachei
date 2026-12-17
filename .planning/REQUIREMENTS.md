@@ -9,9 +9,9 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 
 ### Platform Foundation (Phase 1)
 
-- [ ] **PLAT-01**: Inertia + Vue 3 + Tailwind 4 are wired into the Laravel app; a page renders without a Vite manifest error
-- [ ] **PLAT-02**: A single app shell exists (header, role-aware navigation, flash messages, validation error display) reused by every page
-- [ ] **PLAT-03**: A reusable UI component set exists (button, input, select, modal, table, badge, empty state, pagination) used consistently across screens
+- [ ] **PLAT-01**: Blade templates + Tailwind 4 are wired into the Laravel app; a server-rendered page loads its compiled CSS without a Vite manifest error
+- [ ] **PLAT-02**: A single Blade app shell exists (layout, header, role-aware navigation, flash messages, validation error display) reused by every page
+- [ ] **PLAT-03**: A reusable Blade UI component set exists (button, input, select, modal, table, badge, empty state, pagination) used consistently across screens
 - [ ] **PLAT-04**: Route groups are separated per role (`customer`, `vendor`, `admin`, `support`) with middleware applied at the group level
 - [ ] **PLAT-05**: `php artisan db:seed` provisions the four role accounts in Phase 1 and gains representative domain data as its tables ship: 3 categories in Phase 3 and at least 2 approved vendors with services after Phase 3
 
@@ -227,4 +227,4 @@ Deferred, tracked, not in the current roadmap.
 ---
 
 *Requirements defined: 2026-12-14*
-*Last updated: 2026-12-14 — Phase 1 seed scope, staged vendor onboarding, and search capabilities aligned to the phases that create their data*
+*Last updated: 2026-12-15 — frontend requirements updated to Blade templates, plain HTML/CSS, and Tailwind 4*

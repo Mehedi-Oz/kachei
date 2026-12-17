@@ -695,12 +695,11 @@ Factories: `UserFactory`, `UserAddressFactory`, `VendorProfileFactory` (states: 
 
 ## Package impact
 
-No package changes the schema. Approved additions:
+No package changes the schema. The server-rendered Blade/HTML/CSS frontend adds **no frontend framework package**: it reuses the existing `tailwindcss ^4`, `@tailwindcss/vite ^4`, `vite ^8`, and `laravel-vite-plugin ^3.2`, with minimal vanilla JS in `resources/js/app.js` and inline SVG icons. Approved additions:
 
 | Package | Purpose | Phase |
 |---------|---------|-------|
-| `inertiajs/inertia-laravel ^3.8` + `@inertiajs/vue3 ^3.11` + `vue ^3.5` + `@vitejs/plugin-vue ^6.1` + `@lucide/vue ^1.91` | Inertia + Vue frontend & icons | 1 |
-| `laravel/fortify ^1.45` | Headless auth engine (login/logout, password reset, email verification). No schema impact: it uses the existing `users`, `sessions`, `password_reset_tokens` tables. 2FA/passkeys stay disabled, so its optional `two_factor` migration is never published. | 1 |
+| `laravel/fortify ^1.45` | Headless auth engine (login/logout, password reset, email verification) wired to app-owned Blade views. No schema impact: it uses the existing `users`, `sessions`, `password_reset_tokens` tables. 2FA/passkeys stay disabled, so its optional `two_factor` migration is never published. | 1 |
 | `leaflet` (npm) | Map view with OpenStreetMap tiles (D3) | 4 |
 | `barryvdh/laravel-dompdf` | PDF invoices/reports (D8) | 6 |
 | `league/csv` | CSV export | 10 |

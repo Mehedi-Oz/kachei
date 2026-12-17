@@ -1,0 +1,9 @@
+Image credits for the pilot templates.
+All images are CC-licensed, sourced via the Openverse API, and used only as design stand-ins.
+
+work-wiring.jpg  |  Internet wiring  |  by nicolasnova  |  by  |  https://live.staticflickr.com/3142/2923863893_097f04286b_b.jpg
+work-fan.jpg  |  Ceiling Fan  |  by jeffk  |  by  |  https://live.staticflickr.com/2/1586819_8f92cee864.jpg
+work-fan-wood.jpg  |  Kitchen ceiling fan  |  by .Larry Page  |  by  |  https://live.staticflickr.com/3424/3752656179_8a61ef7f1b_b.jpg
+work-switch.jpg  |  Switch  |  by lamdogjunkie  |  by  |  https://live.staticflickr.com/7368/9296951538_3b487f332f_b.jpg
+work-tools.jpg  |  Basic guitar toolkit  |  by TT Zop  |  by-sa  |  https://live.staticflickr.com/2781/4398070128_d7231b3d41_b.jpg
+work-bulb.jpg  |  Light Bulb - Billy  |  by nist6ss  |  by-sa  |  https://live.staticflickr.com/6160/6203407484_e533fcf825_b.jpg

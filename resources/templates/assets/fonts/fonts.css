@@ -1,0 +1,45 @@
+/* Self-hosted webfonts for the Sand & sage templates. Latin subset for
+   Nunito Sans; Noto Sans Bengali is scoped by unicode-range so it only
+   downloads for Bangla text. No network required to view the templates. */
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./nunitosans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./nunitosans-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./nunitosans-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./notosansbengali-400.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./notosansbengali-600.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}

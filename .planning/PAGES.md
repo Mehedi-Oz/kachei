@@ -4,9 +4,10 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 
 **Conventions**
 - Prefixes carry the role guard: `/customer/*` (`role:customer`), `/vendor/*` (`role:vendor`), `/admin/*` (`role:admin`), `/support/*` (`role:support,admin`).
-- One Inertia page component per route, in `resources/js/Pages/<Area>/<Name>.vue`.
-- Shared layouts in `resources/js/Layouts/`: `PublicLayout`, `CustomerLayout`, `VendorLayout`, `AdminLayout` (also reused by `/support/*` with `RoleNav` filtering), `AuthLayout`.
-- Every table has: empty state, loading skeleton, 403 state, and mobile card fallback.
+- One Blade view per route, in `resources/views/<area>/<name>.blade.php` (for example `resources/views/public/home.blade.php`, `resources/views/vendor/bookings/show.blade.php`).
+- Shared layouts in `resources/views/layouts/`: `public.blade.php`, `auth.blade.php`, `customer.blade.php`, `vendor.blade.php`, `admin.blade.php` (also extended by `/support/*` with `RoleNav` filtering).
+- Reusable UI components live in `resources/views/components/*.blade.php`; pages use standard HTML `<form>` posts with `@csrf`/`@method`, server validation errors from `$errors`, and session flash messages. Minimal vanilla JavaScript is used only for progressive enhancement (dialogs, OTP countdown, slot picker, Leaflet map, optional chat refresh) — no Inertia/Vue/React/Livewire.
+- Every table has: empty state, 403 state, pending-submit indicator, and mobile card fallback.
 - **Auth route ownership:** `GET/POST /login`, `POST /logout`, `GET/POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password`, `GET /verify-email`, `GET /verify-email/{id}/{hash}` and `POST /verification-notification` are registered by **Fortify** — never declare them in `routes/web.php`. `GET/POST /register`, `GET/POST /register/vendor` and `/verify-phone` are app-owned.
 
 ---
@@ -15,7 +16,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 
 | # | Page | Route | Phase | Contents |
 |---|------|-------|-------|----------|
-| 1 | Home | `GET /` | 1/4/7 | Phase 1 ports the existing static landing page to `Public/Home.vue`; Phase 4 adds the search box, category grid and featured vendors; Phase 7 adds the published-review top-rated section |
+| 1 | Home | `GET /` | 1/4/7 | Phase 1 moves the existing static landing page to `resources/views/public/home.blade.php`; Phase 4 adds the search box, category grid and featured vendors; Phase 7 adds the published-review top-rated section |
 | 2 | How It Works | `GET /how-it-works` | 1 | Three-step explainer for customers and vendors |
 | 3 | All Categories | `GET /categories` | 3 | Full category tree with vendor counts |
 | 4 | Category Detail | `GET /categories/{category:slug}` | 3 | Subcategories, filtered vendor/service list, sort control |
@@ -54,7 +55,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 32 | Payment Return | `GET /customer/payments/{payment}/return` | 6 | Verified result, receipt link, retry on failure |
 | 33 | Review Form | `GET/POST /customer/bookings/{booking}/review` | 7 | Stars, comment, photo upload, vendor name context |
 | 34 | Messages | `GET /customer/messages` | 7 | Thread list with unread counts |
-| 35 | Message Thread | `GET /customer/messages/{booking}` | 7 | Chat bubbles, attachments, polling/refresh |
+| 35 | Message Thread | `GET /customer/messages/{booking}` | 7 | Chat bubbles, attachments, lightweight polling/refresh via vanilla JS fetch (or manual refresh fallback) |
 | 36 | Notifications | `GET /customer/notifications` | 7 | List, filters, mark read / all read |
 | 37 | Favorites | `GET /customer/favorites` | 4 | Saved vendors with quick book |
 | 38 | Raise Dispute | `GET/POST /customer/bookings/{booking}/dispute` | 8 | Reason, description, evidence upload |
@@ -141,7 +142,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 99 | 404 | — | 1 | Branded, search box |
 | 100 | 419 | — | 1 | Session expired, refresh prompt |
 | 101 | 500 | — | 1 | Generic failure, support link |
-| 102 | Maintenance | — | 1 | Static |
+| 102 | Maintenance (503) | — | 1 | Static, served from `resources/views/errors/503.blade.php` |
 
 ---
 
@@ -157,13 +158,15 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | System | 5 |
 | **Total** | **102** |
 
-## Shared UI components (built in Phase 1, extended later)
+## Shared UI components (Blade components, built in Phase 1, extended later)
 
 `AppHeader` · `AppFooter` · `RoleNav` · `FlashMessages` · `FormField` · `TextInput` · `SelectInput` · `Textarea` · `Checkbox` · `FileUpload` · `Button` · `Modal` · `ConfirmDialog` · `Table` · `Pagination` · `EmptyState` · `Badge` (role/status/verified) · `StatCard` · `StarRating` · `RatingBreakdown` · `BookingStatusTimeline` · `MoneyDisplay` (poisha → BDT) · `DateRangePicker` · `ChartCard` · `MapPanel` · `ChatBubble` · `Avatar` · `VerifiedBadge` · `NotificationBell` · `LanguageSwitcher`
+
+These live as kebab-case Blade templates in `resources/views/components/` (`<x-app-header />`, `<x-form-field>`, `<x-money-display>`, etc.) using `@props` and attribute bags. Plain HTML/SVG/CSS is preferred; small vanilla JS enhances `<dialog>` elements, slot selection, Leaflet maps, and optional chat polling.
 
 ## Layout rules
 
 - Mobile-first: single column below `md`, sidebar layouts from `lg`.
-- `VendorLayout` and `AdminLayout` use a persistent sidebar; `CustomerLayout` uses bottom navigation on mobile.
+- The `vendor` and `admin` layouts use a persistent sidebar; `customer` uses bottom navigation on mobile.
 - Public pages never render authenticated chrome.
 - No page ships without: empty state, error state, and a keyboard-reachable primary action.
