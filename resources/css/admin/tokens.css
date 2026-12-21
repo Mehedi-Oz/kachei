@@ -1,0 +1,28 @@
+/* ==========================================================================
+   Kachei — Admin tokens (Forest-deep, severe)
+
+   Two rules this file exists to enforce:
+
+   1. Admin owns the dark surface. The shared palette stays, but the page sits
+      on primary-deep and the status colours are re-tuned to stay legible
+      there — they are the only colour on Admin.
+   2. Buttons tighten. Severity comes from colour, not geometry.
+   ========================================================================== */
+
+:root {
+    --chrome-height: 56px;
+    --sidebar-width: 220px;
+
+    /* surfaces for anything hand-written or inline-styled */
+    --surface-page: #173a30;
+    --surface-card: #1d4237;
+    --surface-secondary: #214b3e;
+    --text-primary: #f7f7f2;
+    --border-line: rgb(247 247 242 / 12%);
+    --border-strong: rgb(247 247 242 / 22%);
+
+    /* status, re-tuned for a dark surface; meaning stays identical */
+    --color-success: #8fd0a8;
+    --color-warning: #e6b56a;
+    --color-danger: #e79a8c;
+}

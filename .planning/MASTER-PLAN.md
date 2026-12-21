@@ -19,139 +19,95 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 
 | Area | Decision |
 |------|----------|
-| Backend | Laravel 13, PHP 8.3, Pest 5 |
+| Backend | Laravel 13, PHP 8.3+, Pest 5 |
 | Frontend | Server-rendered Blade templates + plain HTML/CSS + Tailwind 4 + minimal vanilla JS (no Inertia, Vue, React, Livewire, or SPA) |
-| Roles | `customer`, `vendor`, `admin`, `support` — enum on `users` |
+| Identity & Accounts | Single `users` table + `account_type` (`marketplace` \| `staff`) + `status` (`active` \| `suspended` \| `banned`). Every `marketplace` user has client capability by default; vendor capability is a verified `vendor_profiles` record |
+| Staff Authorization | Scoped `spatie/laravel-permission` strictly for `account_type = staff` (`admin`, `support`) with 8–12 coarse permissions max — never used for marketplace client/vendor checks |
+| Staff Security | Dedicated corporate-style emails (e.g. `@kachei-internal`), never self-registered, and mandatory 2FA enforced via `EnsureStaffTwoFactorEnabled` |
 | Money | Integer poisha, BDT only |
 | Payments | SSLCommerz sandbox first; bKash/Nagad behind the same interface |
 | Payouts | Simulated ledger, no real disbursement |
 | AI flagship | Smart vendor matching, evaluated with NDCG@10 vs a rating baseline |
-| Authorization | Policies + form requests + route middleware, never UI hiding |
+| Authorization | `CheckAccountStatus` + `EnsureAccountType` + `DomainGuard` + Policies + Form Requests + staff-only Spatie permissions — never UI hiding or active dashboard mode |
 | Tests | Pest feature tests per phase; no phase ships without them |
 
 ## 3. Resolved decisions (locked for planning)
 
 | # | Decision | Choice | Notes |
 |---|----------|--------|-------|
-| D1 | Auth backend | Laravel Fortify (headless) + app-owned Blade views | Fortify owns login/logout, password reset and email verification; registration, phone OTP, roles, suspension and settings stay app-owned. Route ownership and collision rules: `phases/01-foundation-auth-roles/01-01-PLAN.md` §1.2–1.3 |
-| D2 | UI component approach | Hand-rolled Tailwind 4 Blade components + plain HTML/CSS | Zero licensing cost, reusable Blade components with `@props`/attribute bags, standard HTML forms, and minimal vanilla JS progressive enhancement for interactive widgets |
+| D1 | Auth backend | Laravel Fortify (headless) + app-owned Blade views | Fortify owns login/logout, password reset, email verification, and **2FA** (`confirm => true`, `confirmPassword => true`). Registration, phone OTP, `account_type`, account status, and settings stay app-owned. Route ownership and collision rules: `phases/01-foundation-auth-roles/01-01-PLAN.md` §1.2–1.3 |
+| D2 | UI component approach | Hand-rolled Tailwind 4 Blade components + plain HTML/CSS | Zero licensing cost, reusable Blade components with `@props`/attribute bags, standard HTML forms, and minimal vanilla JS progressive enhancement |
 | D3 | Map provider | Leaflet + OpenStreetMap | Free, no API key or billing required |
 | D4 | SMS provider | `SmsDriver` interface + `LogSmsDriver` | Log driver in dev/test; pluggable BD gateway or Twilio adapter for production |
 | D5 | Category approval | Per-category vendor approval (`vendor_categories`) | Admins approve which categories each vendor is verified to serve |
 | D6 | AI training data | Synthetic seeded history + live booking outcomes | Offline NDCG@10 evaluation works immediately on seeded data and scales to real bookings |
 | D7 | Default locale | English (`en`) default with Bangla (`bn`) toggle | Persisted per user and session |
 | D8 | Invoice/report PDF engine | `barryvdh/laravel-dompdf` | Free, pure PHP, no Node/Chromium dependency |
+| D9 | Staff RBAC | `spatie/laravel-permission` (staff-only) | Strictly for `account_type = staff` (`admin`, `support`), 8–12 coarse permissions max; always run `php artisan permission:cache-reset` after seeding/mutating roles |
+| D10 | Self-dealing & Staff Isolation | Shared `App\Support\DomainGuard` | Blocks `staff` from creating `vendor_profiles`; enforces `client_id !== vendor.user_id` on bookings, reviews, chats, and disputes; blocks staff from being assigned to or acting on disputes/verifications where they are a party |
 
 ---
 
 ## 4. Phase 0 — Project setup (before Phase 1)
 
-Not a roadmap phase; a one-time preparation checklist.
-
-- [x] Approve D1–D8 for planning (Fortify auth engine, hand-rolled UI, map/SMS providers, category approval, AI training data, locale, and PDF engine)
-- [ ] Install approved Composer packages (Phase 1: `laravel/fortify` only); reuse existing Tailwind 4/Vite tooling — no frontend framework packages
+- [x] Approve D1–D10 for planning
+- [ ] Install approved Composer packages for Phase 1: `laravel/fortify:^1.45` and `spatie/laravel-permission`; reuse existing Tailwind 4/Vite tooling — no frontend framework packages
 - [ ] Configure `.env`: database, queue driver, mail driver, SMS log driver, filesystem disks (`public`, `private`)
-- [ ] Create storage disks: `private` (documents, invoices, review photos) and `public` (avatars, portfolio images)
+- [ ] Create storage disks: `private` (NID/trade licence documents, invoices, review photos) and `public` (avatars, portfolio images)
 - [ ] Set app timezone to UTC, display timezone Asia/Dhaka at the edge
-- [ ] Set up Pest config, a test database, and a base `TestCase` helper for acting as each role
+- [ ] Set up Pest config, a test database, and a base `TestCase` helper for acting as `marketplace` (client/vendor) and `staff` (`admin`/`support`, with 2FA confirmed)
 - [ ] Set up CI: `pint --test`, `pest`, `npm run build`
-- [ ] Keep `resources/js/app.js` as a small vanilla progressive-enhancement entry (optional ESLint if JS helpers grow beyond dialogs, countdowns, slot picker, and the Leaflet map); no SPA or component framework build step
-
-**Done when:** a server-rendered Blade page loads its compiled Tailwind CSS in the browser (no Vite manifest error), `pest` runs green with zero tests, and CI passes. Phase 1 must not start until this checklist is complete.
+- [ ] Keep `resources/js/app.js` as a small vanilla progressive-enhancement entry
 
 ---
 
 ## 5. Phase 1 — Foundation, Auth & Roles
 
-**Goal:** a working shell with four roles and real authentication enforcement.
+**Goal:** a working shell with one `users` identity (`account_type`: `marketplace` | `staff`), staff-only Spatie roles (`admin`, `support`), enforced staff 2FA, account-level suspension/ban with session invalidation, and `DomainGuard`.
 
 **Deliverables**
 - Server-rendered Blade app shell, five layouts, shared Blade component set
-- Customer and vendor registration, login, logout, password reset, email verification
+- Marketplace registration (default client capability + vendor onboarding path — public registration can never assign `staff`), login, logout, password reset, email verification
+- Mandatory 2FA setup page and enforcement middleware for `staff` (optional for `marketplace`)
 - Phone OTP verification with expiry, attempt limits, and resend cooldown
-- Role middleware and policies on every authenticated route
-- Address book, profile settings, suspended-account blocking
-- Branded 403/404/419/500 pages
-- Demo seeder for all four roles
+- `CheckAccountStatus`, `EnsureAccountType`, `EnsureStaffTwoFactorEnabled`, and `DomainGuard`
+- Address book, profile settings, active session invalidation on ban
+- Branded 403/404/419/500/503 pages
+- Demo seeder for `marketplace` and `staff` accounts (with `php artisan permission:cache-reset`)
 
-**Migrations:** `users` (alter), `user_addresses`, `otp_codes`
+**Migrations:** `users` (alter: `account_type`, `status`, Fortify 2FA columns), `user_addresses`, `otp_codes`, Spatie `permission_tables`
 
 **Backend work**
-1. Role enum + `User` casts, relationships, and `isSuspended()` helper
-2. `EnsureRole` middleware registered on route groups in `routes/web.php`
-3. Registration flow split by role; vendor registration creates no vendor profile yet
-4. Fortify auth engine wired to app-owned Blade views (login, logout, forgot/reset, email verify per D1); app-owned register, phone-OTP controllers and `/home` role dispatcher returning `view(...)`
+1. `AccountType`, `AccountStatus`, and `OtpPurpose` enums + `User` casts, relationships, `invalidateSessions()`, and `redirectHomeRoute()`
+2. `EnsureAccountType`, `CheckAccountStatus`, and `EnsureStaffTwoFactorEnabled` (excluding `auth.two-factor.setup`, `/user/two-factor-*`, `/user/confirm-password`, and `logout`)
+3. `App\Support\DomainGuard` enforcing staff isolation and `client_id !== vendor.user_id`
+4. Fortify auth engine (with 2FA enabled) wired to app-owned Blade views; `EnsureAccountIsActive` login pipeline action
 5. `OtpService`: generate, hash, verify, consume; `SmsDriver` interface + `LogSmsDriver`
 6. Rate limiters: `register`, `login`, `otp-send`, `otp-verify`
 7. `AddressService` enforcing one default per user (transactional swap)
-8. Policies: `UserPolicy` (self-update), `UserAddressPolicy` (own address rows only); admin/support gates come from `EnsureRole` on the route group, not a separate `RolePolicy`
-9. `DemoSeeder` + factories for 4 roles
+8. Policies: `UserPolicy` (self-update), `UserAddressPolicy` (own address rows only)
+9. `RoleUserSeeder` + `DemoSeeder` (resets Spatie permission cache)
 10. Error page handlers
 
-**Frontend work:** Blade views for pages 13–20, 41–43, 98–102; layouts; components listed in `.planning/PAGES.md`
-
 **Tests (feature)**
-- Customer and vendor registration paths diverge correctly
+- Public registration creates `marketplace` only; `account_type=staff` or `role=admin` in payload is ignored/rejected
 - Unverified email cannot reach authenticated pages
-- OTP: valid, expired, wrong code, sixth attempt, resent code invalidates the old one
-- A customer hitting `/vendor/*` and `/admin/*` gets 403
-- Suspended user is blocked at login with a reason
+- OTP: valid, expired, wrong code, sixth attempt, resent code invalidates old one
+- `marketplace` hitting `/admin/*` or `/support/*` gets 403
+- `staff` without `two_factor_confirmed_at` is redirected to `/two-factor/setup` without infinite loops
+- Suspended/banned user is blocked at login with reason; banning an active user deletes their `sessions` rows and blocks the next request via `CheckAccountStatus`
+- `DomainGuard` blocks `staff` from creating a `vendor_profiles` record
 - Address default swap keeps exactly one default
 - Password reset token is single-use and expires
-
-**Done when**
-1. A visitor can register, verify email, log out, log back in
-2. Vendor registration lands in the vendor area, not the customer dashboard (the onboarding wizard is Phase 2 / VEND-01)
-3. Cross-role URL access returns 403
-4. OTP rejects expired, wrong, and reused codes
-5. `php artisan db:seed` provisions usable demo accounts for all four roles; representative marketplace data is added by the phases that create those domain tables
-
-**Risks:** auth scaffolding sprawl (keep controllers thin, move logic to actions); storing OTP plaintext (must hash); N+1 on the user settings page.
 
 ---
 
 ## 6. Phase 2 — Vendor Profiles & Verification
 
-**Goal:** a vendor can present a verified business identity; an admin can approve it.
-
-**Deliverables**
-- Phase 2 onboarding flow for business information, service area, documents, and submission, resumable at any step; service and availability steps are added in Phases 3 and 5
-- Private document uploads with per-file status
-- Admin verification queue and review screen
-- Verified badge, portfolio gallery, service area, public preview
-- Resubmission after rejection
-
-**Migrations:** `vendor_profiles`, `vendor_documents`, `vendor_service_areas`, `portfolio_items`
-
-**Backend work**
-1. `VendorProfile` model + states (`pending`, `approved`, `rejected`), slug generation
-2. `DocumentService`: private disk storage, MIME/size validation, signed temporary URLs
-3. `OnboardingProgress` service computing per-step completion for resume
-4. `VerificationService`: approve/reject with mandatory reason, audit entry
-5. `VendorPolicy` (own profile only), `AdminVerificationPolicy`
-6. Upload request classes (`StoreDocumentRequest`, `StorePortfolioImageRequest`)
-7. Public profile controller + view-model (counts, services placeholder)
-
-**Frontend work:** pages 46–52, 66–67, 69; onboarding stepper component; document viewer
-
-**Tests**
-- Vendor A cannot view or download Vendor B's documents
-- Guest and customer cannot reach `/vendor/*` onboarding
-- Rejection requires a reason and is visible to the vendor
-- Resubmission moves status back to `pending`
-- Unverified vendor cannot accept a booking (guard test)
-- Portfolio upload rejects files over the size limit and non-images
-
-**Done when**
-1. Onboarding completes on a 375px-wide screen
-2. Admin opens documents and approves/rejects with a reason
-3. Rejected vendor sees the reason and resubmits
-4. Approved vendor shows a verified badge publicly
-5. Unverified vendor cannot accept bookings
-
-**Risks:** document privacy leaking through public URLs; large uploads timing out on mobile; onboarding abandonment (keep steps short, persist drafts).
-
----
+**Changes from base plan:**
+- **Migrations:** `vendor_profiles` (adds orthogonal `operational_status`: `active` | `suspended`, `suspended_at`, `suspension_reason` — **never** overwrites `verification_status`), `vendor_documents`, **`audit_logs`** (moved up from Phase 6), `vendor_service_areas`, `portfolio_items`.
+- **`DocumentService`:** private disk only — never `storage/app/public`. Served via authorized streamed controller or short-lived signed URL; **every view writes a `document.viewed` row to `audit_logs`**.
+- **Two-tier suspension:** suspending a vendor sets `vendor_profiles.operational_status = suspended` and blocks vendor operations/search visibility only; client capabilities remain unaffected.
 
 ## 7. Phase 3 — Service Catalog
 
@@ -285,24 +241,24 @@ Not a roadmap phase; a one-time preparation checklist.
 
 ---
 
-## 10. Phase 6 — Payments & Escrow
+## 10. Phase 6 — Payments
 
-**Goal:** sandbox money moves, and vendors are paid only on completion.
+**Goal:** sandbox money moves; customers pay once the vendor accepts the booking (uniformly across fixed/hourly/quote pricing) and vendors are settled after the job is validated. (Exact payment-timing policy is locked as of this revision — see §PAY-03 — though gateway/settlement mechanics remain open to discussion during the build.)
 
 **Deliverables**
 - SSLCommerz hosted checkout, verified callback
-- Full payment or deposit with computed balance
-- Escrow hold and release, commission, invoice PDF
+- Payment collected after vendor acceptance, before the vendor is notified to start work — same rule for every pricing model, so there is no fixed/hourly asymmetry
+- Completion validation, commission deduction, vendor settlement, invoice PDF
 - Refunds, payout ledger, audit trail
 - Platform settings for fees and policy windows
 
-**Migrations:** `platform_settings`, `payments`, `invoices`, `vendor_payouts`, `payout_items`, `audit_logs`
+**Migrations:** `platform_settings`, `payments`, `invoices`, `vendor_payouts`, `payout_items` (`audit_logs` already exists — created in Phase 2)
 
 **Backend work**
 1. `PaymentGateway` interface + `SslcommerzGateway` (initiate, verify callback, refund call)
 2. `PaymentService`: initiate with idempotency key, handle success/fail/cancel returns
 3. Callback verification: signature/hash check, amount match, idempotent replay handling
-4. `EscrowService`: hold on payment, release on booking completion, credit payout ledger
+4. `SettlementService`: on validated completion, deduct commission and credit the vendor's share to the payout ledger
 5. `CommissionCalculator` reading `commission_rate` and storing the fee on the payment
 6. `InvoiceService` with a unique number series via `barryvdh/laravel-dompdf` (per D8)
 7. `RefundService`: full/partial, links to the original payment, updates invoice
@@ -310,22 +266,22 @@ Not a roadmap phase; a one-time preparation checklist.
 9. `AuditLogger` service used by every payment transition
 10. Settings service with typed reads and caching
 
-**Frontend work:** pages 31, 32, 65, 83–85; price breakdown, deposit selector, refund dialog
+**Frontend work:** pages 31, 32, 65, 83–85; price breakdown, refund dialog
 
 **Tests**
 - Forged callback cannot mark a booking paid
 - Replayed callback is idempotent
-- Deposit leaves the correct balance
-- Completion releases escrow minus commission
+- Payment at booking notifies the vendor to begin work
+- Validated completion settles the vendor's share minus commission
 - Refund records against the original and appears in the audit log
 - Gateway timeout leaves the booking unpaid with a retry path
-- Payout totals equal released payments minus commission minus refunds
+- Payout totals equal settled payments minus commission minus refunds
 
 **Done when**
 1. Sandbox payment marks paid and produces an invoice
 2. Forged/replayed callbacks fail safely
-3. Deposit leaves a computed balance
-4. Completion releases escrow net of commission
+3. Payment at booking notifies the vendor to begin work
+4. Validated completion settles the vendor's share net of commission
 5. Refunds are traceable end to end
 
 **Risks:** gateway sandbox unreliability (queue retries + manual reconciliation command); money rounding (integer math only); callback trust (never trust the return URL alone).
@@ -528,7 +484,7 @@ Not a roadmap phase; a one-time preparation checklist.
 ### Money rules
 - All amounts integer poisha; no floats anywhere in the domain.
 - Commission read from settings at payment time and stored on the payment, never recomputed later.
-- Escrow release only from the `completed` transition, inside a transaction.
+- Vendor settlement only after a validated completion, inside a transaction.
 - Every amount-changing action writes an audit row.
 
 ### Storage rules
@@ -569,7 +525,7 @@ Phase 0 ──> 1 ──> 2 ──> 3 ──> 4 ──> 5 ──> 6 ──> 7 �
 - 7 needs 6 (reviews gate on completed bookings)
 - 8 needs 7 (disputes reference chat + payments)
 - 9 needs 8 (ranking needs real completed outcomes and admin visibility)
-- 10 needs 9 (analytics reads released payments and view data)
+- 10 needs 9 (analytics reads settled payments and view data)
 
 The execution order is strictly 1 → 10, matching the roadmap; Phase 10 depends on Phase 9 in the current plan.
 

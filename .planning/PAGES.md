@@ -3,7 +3,7 @@
 Every screen in v1, grouped by audience. Phase column = the roadmap phase that builds it.
 
 **Conventions**
-- Prefixes carry the role guard: `/customer/*` (`role:customer`), `/vendor/*` (`role:vendor`), `/admin/*` (`role:admin`), `/support/*` (`role:support,admin`).
+- Prefixes carry the guard: `/customer/*` (`account_type:marketplace`), `/vendor/*` (`account_type:marketplace`, controllers/policies scope to the owning `vendor_profiles` row), `/admin/*` (`role:admin`, Spatie staff-only), `/support/*` (`role:support,admin`). `account_type` is never `vendor`/`customer` — marketplace users are distinguished by owning a `vendor_profiles` row, not by a Spatie role.
 - One Blade view per route, in `resources/views/<area>/<name>.blade.php` (for example `resources/views/public/home.blade.php`, `resources/views/vendor/bookings/show.blade.php`).
 - Shared layouts in `resources/views/layouts/`: `public.blade.php`, `auth.blade.php`, `customer.blade.php`, `vendor.blade.php`, `admin.blade.php` (also extended by `/support/*` with `RoleNav` filtering).
 - Reusable UI components live in `resources/views/components/*.blade.php`; pages use standard HTML `<form>` posts with `@csrf`/`@method`, server validation errors from `$errors`, and session flash messages. Minimal vanilla JavaScript is used only for progressive enhancement (dialogs, OTP countdown, slot picker, Leaflet map, optional chat refresh) — no Inertia/Vue/React/Livewire.
@@ -27,7 +27,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 9 | FAQ | `GET /faq` | 1 | Accordion, customer + vendor sections |
 | 10 | Terms of Service | `GET /terms` | 1 | Static legal copy |
 | 11 | Privacy Policy | `GET /privacy` | 1 | Static legal copy |
-| 12 | Cancellation Policy | `GET /cancellation-policy` | 5 | Policy windows and refund rules, driven by platform settings |
+| 12 | Cancellation Policy | `GET /cancellation-policy` | 5 | Policy windows and refund rules. Phase 5 ships this with a hardcoded 24h default (`CancellationPolicyService`); it only becomes driven by `platform_settings` once Phase 6 adds that table |
 | 13 | Login | `GET/POST /login` | 1 | Email/password, remember me, forgot link |
 | 14 | Register (Customer) | `GET/POST /register` | 1 | Name, email, phone, password, terms checkbox |
 | 15 | Register (Vendor) | `GET/POST /register/vendor` | 1 | Same account fields as customer; after email verification lands in the vendor area, where business details are collected during Phase 2 onboarding |
@@ -51,7 +51,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 28 | Reschedule Booking | `GET/POST /customer/bookings/{booking}/reschedule` | 5 | Alternative slots, policy warning, confirmation |
 | 29 | Cancel Booking | `POST /customer/bookings/{booking}/cancel` | 5 | Reason select, refund preview from policy |
 | 30 | Accept/Reject Proposed Time | `POST /customer/bookings/{booking}/proposal/{proposal}` | 5 | Inline confirm dialog on booking detail |
-| 31 | Checkout | `GET /customer/bookings/{booking}/pay` | 6 | Full vs deposit choice, fee breakdown, gateway submit |
+| 31 | Checkout | `GET /customer/bookings/{booking}/pay` | 6 | Fee breakdown, gateway submit |
 | 32 | Payment Return | `GET /customer/payments/{payment}/return` | 6 | Verified result, receipt link, retry on failure |
 | 33 | Review Form | `GET/POST /customer/bookings/{booking}/review` | 7 | Stars, comment, photo upload, vendor name context |
 | 34 | Messages | `GET /customer/messages` | 7 | Thread list with unread counts |
@@ -121,7 +121,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 88 | Dispute Detail | `GET /admin/disputes/{dispute}` | 8 | Booking + chat log + payment side by side, resolution form + refund |
 | 89 | Content Reports | `GET /admin/reports` | 8 | Reports on reviews/messages/profiles, dismiss or act |
 | 90 | Audit Log | `GET /admin/audit-log` | 8 | Filterable append-only log: actor, action, subject, before/after |
-| 91 | Platform Settings | `GET/PUT /admin/settings` | 8 | Commission %, deposit %, cancellation window, reminder lead time, SMS/email toggles |
+| 91 | Platform Settings | `GET/PUT /admin/settings` | 8 | Commission %, cancellation window, reminder lead time, SMS/email toggles |
 | 92 | AI Matching | `GET /admin/ai-matching` | 9 | Model version, trained at, NDCG@10 vs baseline, feature weights, last eval report |
 
 ## 5. Support

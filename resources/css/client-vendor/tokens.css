@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Kachei — Client & Vendor tokens
+
+   Landing-first: these tokens carry the warm-canvas / teal / saffron theme.
+   Only tokens that do not collide with the shared Sand & Sage vocabulary live
+   here; colliding tokens are scoped to body[data-page='landing'] in landing.css
+   so the sign-in, register and dashboard surfaces keep their existing look.
+   ========================================================================== */
+
+:root {
+    --chrome-height: 64px;
+    --sidebar-width: 248px;
+}
+
+@theme {
+    /* Landing neutrals. The canvas is a soft warm off-white so large areas
+       do not glare; pure #FFFFFF is reserved for Surface (cards, the search
+       bar, inputs and chips) so those still lift off the canvas. */
+    --color-canvas: #FAF9F6;
+    --color-bg: #F8FAFB;
+    --color-warm: #FAF7F2;
+    --color-on-warm: #0F172A;
+    --color-soft: #F1F5F9;
+    --color-on-soft: #0F172A;
+    --color-border: #E2E8F0;
+    --color-border-warm: #E7DFD3;
+    --color-border-input: #8091A7;
+    --color-ink: #0F172A;
+    --color-body: #334155;
+
+    /* Landing teal */
+    --color-primary-hover: #115E59;
+    --color-primary-dark: #134E4A;
+    --color-on-primary-dark: #FFFFFF;
+    --color-focus: #0D9488;
+    --color-mint-50: #F0FDFA;
+    --color-on-mint-50: #115E59;
+    --color-mint-100: #CCFBF1;
+    --color-on-mint-100: #0F172A;
+    --color-mint-200: #99F6E4;
+
+    /* Landing saffron accent */
+    --color-saffron: #F59E0B;
+    --color-on-saffron: #1C1917;
+    --color-saffron-hover: #FBBF24;
+    --color-saffron-active: #D97706;
+    --color-saffron-tint: #FEF3C7;
+
+    /* Landing form feedback */
+    --color-error: #B91C1C;
+    --color-on-error: #FFFFFF;
+
+    /* Landing shape */
+    --radius-panel: 32px;
+    --radius-panel-sm: 24px;
+    --radius-card: 16px;
+    --radius-control: 12px;
+
+    /* Landing layout */
+    --spacing-panel-gutter: 16px;
+    --spacing-panel-gutter-sm: 12px;
+    --spacing-panel-gap: 16px;
+    --spacing-panel-gap-sm: 12px;
+    --spacing-panel-pad: 64px;
+    --spacing-panel-pad-sm: 24px;
+    --spacing-section-pad: 40px;
+    --spacing-section-pad-sm: 32px;
+    --spacing-nav-h: 64px;
+    --spacing-nav-h-sm: 56px;
+
+    /* Landing type size not present in the shared ramp */
+    --text-headline-md-mobile: 30px;
+    --text-headline-md-mobile--line-height: 36px;
+    --text-headline-md-mobile--letter-spacing: -0.25px;
+    --text-headline-md-mobile--font-weight: 800;
+
+    /* Landing motion */
+    --transition-duration-tap-press: 100ms;
+    --ease-tap-press: ease-in-out;
+}

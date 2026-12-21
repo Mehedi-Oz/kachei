@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the trust loop in dependency order: a real app shell and role-aware auth, then vendor identity and verification, then the catalog that makes vendors discoverable, then search, then the booking lifecycle, then escrow payment, then the reviews and messaging that close the loop, then the admin and safety tooling that keeps it honest, then the evaluated AI ranking layer, and finally localization and vendor analytics. Each phase leaves the app runnable and testable.
+Build the trust loop in dependency order: a real app shell with unified marketplace identity and isolated staff authorization, then vendor identity and verification, then the catalog that makes vendors discoverable, then search, then the booking lifecycle, then payment, then the reviews and messaging that close the loop, then the admin and safety tooling that keeps it honest, then the evaluated AI ranking layer, and finally localization and vendor analytics. Each phase leaves the app runnable and testable.
 
 ## Phases
 
@@ -11,14 +11,14 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [ ] **Phase 1: Foundation, Auth & Roles** - Blade app shell, accounts, roles, policies, OTP, addresses
-- [ ] **Phase 2: Vendor Profiles & Verification** - Onboarding wizard, documents, admin review, verified badge
+- [ ] **Phase 1: Foundation, Auth & Roles** - Blade app shell, `account_type` identity, staff-only Spatie RBAC, forced staff 2FA, `CheckAccountStatus`, `DomainGuard`, OTP, addresses
+- [ ] **Phase 2: Vendor Profiles & Verification** - Onboarding wizard, private documents with read-access audit trail, admin review, orthogonal vendor suspension, verified badge
 - [ ] **Phase 3: Service Catalog** - Category tree, vendor services, pricing models, add-ons
 - [ ] **Phase 4: Search & Discovery** - Keyword search, filters, sorting, map view, favorites
-- [ ] **Phase 5: Booking System** - Availability, request/accept/reschedule, lifecycle, recurring, reminders
-- [ ] **Phase 6: Payments & Escrow** - Gateway, deposits, commission, invoices, refunds, payout ledger
+- [ ] **Phase 5: Booking System** - Availability, request/accept/reschedule, lifecycle, recurring, reminders, anti-self-dealing guard
+- [ ] **Phase 6: Payments** - Gateway, commission, invoices, refunds, payout ledger (flow provisional)
 - [ ] **Phase 7: Reviews, Messaging & Notifications** - Verified reviews, per-booking chat, email/SMS alerts
-- [ ] **Phase 8: Admin, Disputes & Trust & Safety** - Verification queue, disputes, user management, audit log
+- [ ] **Phase 8: Admin, Disputes & Trust & Safety** - Verification queue, disputes, user management, audit log, staff self-dealing guard
 - [ ] **Phase 9: AI Vendor Matching** - Learned relevance ranking with an NDCG evaluation and report
 - [ ] **Phase 10: Localization & Vendor Analytics** - Bangla/English, vendor dashboards, CSV/PDF exports
 
@@ -26,31 +26,32 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
 
 ### Phase 1: Foundation, Auth & Roles
 
-**Goal**: A working application shell with four roles, real authentication, and enforcement that does not rely on hiding UI.
+**Goal**: A working application shell with one `users` identity (`account_type`: `marketplace` | `staff`), staff-only Spatie roles (`admin`, `support`), enforced staff 2FA, account-level suspension/ban with session invalidation, and authorization that never relies on hiding UI or active dashboard mode.
 **Depends on**: Nothing (first phase)
 **Requirements**: PLAT-01, PLAT-02, PLAT-03, PLAT-04, PLAT-05, AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10
 **Success Criteria** (what must be TRUE):
 
-  1. A visitor can register as a customer, verify email, log out, and log back in
-  2. A vendor registration lands in vendor onboarding, not the customer dashboard
-  3. A customer typing a `/vendor/...` or `/admin/...` URL gets a 403, not a page
-  4. Phone verification rejects expired, wrong, and reused OTPs
-  5. `php artisan db:seed` provisions usable demo accounts for all four roles; marketplace demo data arrives as later phases add the required tables
+  1. A visitor can register as a `marketplace` user (default client capability), verify email, log out, and log back in; public registration can never assign `staff`
+  2. A `marketplace` user choosing the vendor onboarding path lands in vendor onboarding with a `vendor_profiles` record, without needing a separate account
+  3. A `marketplace` user hitting `/admin/...` or `/support/...` gets a 403; a `staff` user without `two_factor_confirmed_at` is redirected to forced 2FA setup (with setup endpoints and logout excluded to prevent redirect loops)
+  4. `CheckAccountStatus` middleware blocks suspended/banned accounts on every authenticated request, and banning invalidates active DB sessions immediately
+  5. Phone verification rejects expired, wrong, and reused OTPs
+  6. `php artisan db:seed` provisions usable demo `marketplace` (client + vendor) and `staff` (`admin` + `support`) accounts with `php artisan permission:cache-reset` executed; marketplace demo data arrives as later phases add the required tables
 
 **Plans**: 1 plan (`01-01-PLAN.md`)
 
 ### Phase 2: Vendor Profiles & Verification
 
-**Goal**: A vendor can present a complete, document-verified business identity that an admin can approve.
+**Goal**: A `marketplace` user can present a complete, document-verified `vendor_profiles` business identity on private storage that an admin can approve, with vendor suspension kept orthogonal to verification status.
 **Depends on**: Phase 1
 **Requirements**: VEND-01, VEND-02, VEND-03, VEND-04, VEND-05, VEND-06, VEND-07, VEND-08, VEND-09, VEND-10
 **Success Criteria** (what must be TRUE):
 
-  1. A vendor completes the Phase 2 onboarding steps (business information, service area, documents, and submission) on a phone-sized screen and lands in a pending state; service and availability steps are added in Phases 3 and 5
-  2. An admin can open submitted documents and approve or reject with a reason
+  1. A `marketplace` user completes the Phase 2 onboarding steps (business information, service area, documents, and submission) on a phone-sized screen and lands in `verification_status = pending`; `staff` accounts are blocked from creating `vendor_profiles` via `DomainGuard`
+  2. An admin can open submitted documents from private disk storage via an authorized controller route (streamed or short-lived signed URL) — never from `storage/app/public` — and approve or reject with a reason; both reads (`document_viewed`) and decisions are written to `audit_logs`
   3. Rejected vendors see the reason and can resubmit
   4. Approved vendors show a verified badge on their public profile
-  5. A vendor cannot accept bookings while unverified
+  5. Unverified or operationally suspended (`operational_status = suspended`) vendors cannot accept bookings; suspending a vendor does not overwrite `verification_status` or affect client capabilities
 
 **Plans**: 1 plan (`02-01-PLAN.md`)
 
@@ -97,20 +98,21 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
   4. Cancelling inside the policy window and outside it produce different outcomes
   5. Every status change is visible on the booking timeline
   6. Public profiles show the vendor's actual availability, and search filters by a date only when a genuinely free slot exists
+  7. `DomainGuard` rejects self-booking (`client_id === vendor.user_id`) on creation
 
 **Plans**: 1 plan (`05-01-PLAN.md`)
 
-### Phase 6: Payments & Escrow
+### Phase 6: Payments
 
-**Goal**: Money can move through a sandbox gateway and is only released to the vendor when the job is done.
+**Goal**: Money can move through a sandbox gateway; the customer pays at booking and the vendor is settled after the job is validated, net of commission. (Payment flow is provisional — to be discussed during the build.)
 **Depends on**: Phase 5
 **Requirements**: PAY-01, PAY-02, PAY-03, PAY-04, PAY-05, PAY-06, PAY-07, PAY-08, PAY-09, PAY-10, PAY-11, PAY-12
 **Success Criteria** (what must be TRUE):
 
   1. A sandbox payment marks the booking paid and produces an invoice
   2. A forged or replayed callback cannot mark a booking paid
-  3. A deposit payment leaves a computed balance due on completion
-  4. Completing a booking releases escrow net of commission into the payout ledger
+  3. A customer pays at booking and the vendor is notified to begin work
+  4. After the job is validated as done, commission is deducted and the vendor's share enters the payout ledger
   5. A refund appears against the original payment and in the audit log
 
 **Plans**: 1 plan (`06-01-PLAN.md`)
@@ -122,7 +124,7 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
 **Requirements**: REVW-01, REVW-02, REVW-03, REVW-04, REVW-05, REVW-06, REVW-07, REVW-08, MSG-01, MSG-02, MSG-03, MSG-04, MSG-05, MSG-06, MSG-07, MSG-08, MSG-09, SRCH-11
 **Success Criteria** (what must be TRUE):
 
-  1. The review form is unavailable before completion and unavailable after a second submission
+  1. The review form is unavailable before completion, unavailable after a second submission, and blocked when `client_id === vendor.user_id`
   2. A published review updates the vendor's aggregate rating
   3. A third party cannot read another booking's chat thread
   4. Booking confirmation sends an email and an SMS in the test environment
@@ -141,8 +143,9 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
   1. The admin dashboard shows bookings, revenue, and top categories over a selectable range
   2. A dispute view shows the booking, chat log, and payment on one screen
   3. Resolving a dispute with a refund updates payment state and audit log together
-  4. A support agent is refused verification and role-management actions
-  5. Every privileged action is attributable in the audit log
+  4. A support agent is refused verification and role-management actions via scoped Spatie permissions
+  5. A staff member cannot be assigned to or act on a dispute or verification where they are a party (enforced at both assignment and action time)
+  6. Every privileged action — including `document_viewed` reads — is attributable in the audit log
 
 **Plans**: 1 plan (`08-01-PLAN.md`)
 
@@ -176,6 +179,10 @@ Build the trust loop in dependency order: a real app shell and role-aware auth, 
 
 **Plans**: 1 plan (`10-01-PLAN.md`)
 
+## Known v1 Limitations (explicitly accepted, not oversights)
+
+- **No staff self-service account creation.** The only path to an `account_type = staff` row (`admin` or `support`) is `RoleUserSeeder`/`DemoSeeder` run at install time — there is no admin-invite screen or "create staff user" admin page anywhere in `PAGES.md`'s 102-page inventory. This is acceptable for a seeded portfolio/demo build. **Before this becomes a real business**, Phase 8 (or a new phase) needs an `Admin\StaffUserController` (create + assign Spatie role, gated on `manage-users`) so onboarding a second support hire doesn't require `php artisan tinker` over SSH.
+
 ## Progress
 
 **Execution Order:**
@@ -188,7 +195,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 3. Service Catalog | 0/1 | Planned | - |
 | 4. Search & Discovery | 0/1 | Planned | - |
 | 5. Booking System | 0/1 | Planned | - |
-| 6. Payments & Escrow | 0/1 | Planned | - |
+| 6. Payments | 0/1 | Planned | - |
 | 7. Reviews, Messaging & Notifications | 0/1 | Planned | - |
 | 8. Admin, Disputes & Trust & Safety | 0/1 | Planned | - |
 | 9. AI Vendor Matching | 0/1 | Planned | - |

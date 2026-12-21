@@ -18,32 +18,33 @@ Schema for v1. One section per migration, in creation order. Phase column = the 
 
 | # | Migration | Phase | Purpose |
 |---|-----------|-------|---------|
-| 0 | `0001_01_01_000000_create_users_table` (modify) | 1 | Add role, phone, locale, suspension |
+| 0 | `0001_01_01_000000_create_users_table` (modify) | 1 | Add `account_type`, `status`, phone, locale, Fortify 2FA columns |
 | 0 | `*_create_cache_table`, `*_create_jobs_table` | — | Laravel defaults, keep |
+| 0 | `*_create_permission_tables` (Spatie) | 1 | Staff-only RBAC (`admin`, `support`) — never used for marketplace roles |
 | 1 | `create_user_addresses_table` | 1 | Saved service addresses |
 | 2 | `create_otp_codes_table` | 1 | Phone OTP verification |
-| 3 | `create_vendor_profiles_table` | 2 | Vendor identity + verification state |
-| 4 | `create_vendor_documents_table` | 2 | NID / license / certificates |
-| 5 | `create_vendor_service_areas_table` | 2 | Coverage areas |
-| 6 | `create_portfolio_items_table` | 2 | Past-work gallery |
-| 7 | `create_categories_table` | 3 | Two-level category tree |
-| 8 | `create_vendor_categories_table` | 3 | Which categories a vendor may serve |
-| 9 | `create_services_table` | 3 | Vendor services + pricing model |
-| 10 | `create_service_addons_table` | 3 | Optional extras |
-| 11 | `create_favorites_table` | 4 | Saved vendors |
-| 12 | `create_vendor_availability_table` | 5 | Weekly availability windows |
-| 13 | `create_availability_blocks_table` | 5 | One-off blocked ranges |
-| 14 | `create_booking_series_table` | 5 | Recurring booking definitions |
-| 15 | `create_bookings_table` | 5 | The booking record |
-| 16 | `create_booking_proposals_table` | 5 | Vendor-proposed alternative times |
-| 17 | `create_booking_addons_table` | 5 | Add-on snapshot per booking |
-| 18 | `create_booking_status_histories_table` | 5 | Status timeline |
-| 19 | `create_platform_settings_table` | 6 | Commission, deposit, policy knobs |
-| 20 | `create_payments_table` | 6 | Gateway payments + escrow + refunds |
-| 21 | `create_invoices_table` | 6 | PDF receipts |
-| 22 | `create_vendor_payouts_table` | 6 | Payout periods |
-| 23 | `create_payout_items_table` | 6 | Payment → payout allocation |
-| 24 | `create_audit_logs_table` | 6 | Privileged action log |
+| 3 | `create_vendor_profiles_table` | 2 | Vendor identity, verification state, and orthogonal operational suspension |
+| 4 | `create_vendor_documents_table` | 2 | NID / license / certificates (private disk only) |
+| 5 | `create_audit_logs_table` | 2 | Privileged action + `document_viewed` read-access log (moved up from Phase 6) |
+| 6 | `create_vendor_service_areas_table` | 2 | Coverage areas |
+| 7 | `create_portfolio_items_table` | 2 | Past-work gallery |
+| 8 | `create_categories_table` | 3 | Two-level category tree |
+| 9 | `create_vendor_categories_table` | 3 | Which categories a vendor may serve |
+| 10 | `create_services_table` | 3 | Vendor services + pricing model |
+| 11 | `create_service_addons_table` | 3 | Optional extras |
+| 12 | `create_favorites_table` | 4 | Saved vendors |
+| 13 | `create_vendor_availability_table` | 5 | Weekly availability windows |
+| 14 | `create_availability_blocks_table` | 5 | One-off blocked ranges |
+| 15 | `create_booking_series_table` | 5 | Recurring booking definitions |
+| 16 | `create_bookings_table` | 5 | The booking record |
+| 17 | `create_booking_proposals_table` | 5 | Vendor-proposed alternative times |
+| 18 | `create_booking_addons_table` | 5 | Add-on snapshot per booking |
+| 19 | `create_booking_status_histories_table` | 5 | Status timeline |
+| 20 | `create_platform_settings_table` | 6 | Commission, policy knobs |
+| 21 | `create_payments_table` | 6 | Gateway payments + refunds |
+| 22 | `create_invoices_table` | 6 | PDF receipts |
+| 23 | `create_vendor_payouts_table` | 6 | Payout periods |
+| 24 | `create_payout_items_table` | 6 | Payment → payout allocation |
 | 25 | `create_reviews_table` | 7 | Verified reviews |
 | 26 | `create_messages_table` | 7 | Per-booking chat |
 | 27 | `create_notifications_table` | 7 | In-app notification center |
@@ -67,20 +68,26 @@ Schema for v1. One section per migration, in creation order. Phase column = the 
 | Column | Type | Notes |
 |--------|------|-------|
 | `name` | string(120) | |
-| `email` | string(190) unique | |
+| `email` | string(190) unique | Staff use separate corporate-style emails (e.g. `@kachei-internal`) |
 | `phone` | string(20) unique nullable | BD format, stored E.164 |
-| `role` | enum(`customer`,`vendor`,`admin`,`support`) | default `customer`, indexed |
+| `account_type` | enum(`marketplace`,`staff`) | default `marketplace`, indexed. Permanent structural discriminator |
+| `status` | enum(`active`,`suspended`,`banned`) | default `active`, indexed. Account-level state; banning deletes active DB `sessions` |
 | `password` | string | hashed |
 | `avatar_path` | string nullable | public disk |
 | `locale` | string(5) | default `en`; `bn` supported |
 | `email_verified_at` | timestamp nullable | |
 | `phone_verified_at` | timestamp nullable | gates booking actions |
-| `suspended_at` | timestamp nullable | indexed with `role` |
-| `suspension_reason` | text nullable | required when suspended |
+| `two_factor_secret` | text nullable | Fortify 2FA (mandatory for `staff`, optional for `marketplace`) |
+| `two_factor_recovery_codes` | text nullable | Fortify 2FA recovery codes |
+| `two_factor_confirmed_at` | timestamp nullable | enforced by `EnsureStaffTwoFactorEnabled` middleware |
+| `suspended_at` | timestamp nullable | set when `status` is `suspended` or `banned` |
+| `suspension_reason` | text nullable | required when suspended/banned |
 | `last_login_at` | timestamp nullable | |
 | `remember_token`, `timestamps` | | |
 
-Indexes: `(role, suspended_at)`, `phone`.
+Indexes: `(account_type, status)`, `phone`.
+
+> **Invariant (`DomainGuard`):** `account_type = staff` users can never create a `vendor_profiles` row and cannot appear as `customer_id` on bookings, reviews, or chats.
 
 ### `user_addresses`
 
@@ -121,7 +128,7 @@ Index: `(phone, purpose, consumed_at)`.
 
 | Column | Type | Notes |
 |--------|------|-------|
-| `user_id` | FK → users unique, cascade | one profile per vendor account |
+| `user_id` | FK → users unique, cascade | one profile per `marketplace` account (staff blocked by `DomainGuard`) |
 | `business_name` | string(150) | |
 | `slug` | string(160) unique | public URL |
 | `bio` | text nullable | max 2,000 chars enforced |
@@ -131,16 +138,19 @@ Index: `(phone, purpose, consumed_at)`.
 | `district` | string(80) | indexed |
 | `base_lat`, `base_lng` | decimal(10,7) nullable | |
 | `coverage_radius_km` | smallint unsigned nullable | |
-| `verification_status` | enum(`pending`,`approved`,`rejected`) | default `pending`, indexed |
+| `verification_status` | enum(`pending`,`approved`,`rejected`) | default `pending`, indexed. **Never overwritten by suspension** |
 | `verification_reason` | text nullable | required on reject |
 | `verified_at` | timestamp nullable | |
 | `verified_by` | FK → users nullable, nullOnDelete | |
+| `operational_status` | enum(`active`,`suspended`) | default `active`, indexed. Vendor-only suspension; client capabilities unaffected |
+| `suspended_at` | timestamp nullable | |
+| `suspension_reason` | text nullable | required when `operational_status = suspended` |
 | `is_featured` | boolean default false | |
 | `response_time_minutes` | smallint unsigned nullable | maintained on message send |
 | `views_count` | unsignedInteger default 0 | denormalized from `vendor_daily_stats` |
 | `timestamps` | | |
 
-Indexes: `(verification_status, is_featured)`, `(city, district)`.
+Indexes: `(verification_status, operational_status, is_featured)`, `(city, district)`.
 
 ### `vendor_documents`
 
@@ -148,7 +158,7 @@ Indexes: `(verification_status, is_featured)`, `(city, district)`.
 |--------|------|-------|
 | `vendor_profile_id` | FK, cascade | |
 | `document_type` | enum(`nid`,`trade_license`,`certification`,`other`) | |
-| `file_path` | string | private disk only |
+| `file_path` | string | private disk only — never `storage/app/public`, served via authorized streamed controller or short-lived signed URL |
 | `original_name` | string(190) | |
 | `mime_type` | string(100) | validate `image/*`, `application/pdf` |
 | `size_bytes` | unsignedInteger | max 10 MB |
@@ -159,6 +169,24 @@ Indexes: `(verification_status, is_featured)`, `(city, district)`.
 | `timestamps` | | |
 
 Index: `(vendor_profile_id, status)`.
+
+### `audit_logs`
+
+*(Moved up from Phase 6 so NID document reads and verification decisions are logged from day one.)*
+
+| Column | Type | Notes |
+|--------|------|-------|
+| `actor_id` | FK → users nullable, nullOnDelete | |
+| `actor_role` | string(20) | snapshot at action time |
+| `action` | string(80) | e.g. `document.viewed`, `vendor.approved`, `vendor.rejected`, `vendor.suspended`, `payment.refunded`, `user.banned` |
+| `subject_type` | string(120) nullable | morph alias |
+| `subject_id` | unsignedBigInteger nullable | |
+| `before`, `after` | json nullable | diff only (null for read events like `document.viewed`) |
+| `ip` | string(45) nullable | |
+| `user_agent` | string(255) nullable | |
+| `created_at` | timestamp | append-only, no `updated_at` |
+
+Indexes: `(actor_id)`, `(subject_type, subject_id)`, `(action, created_at)`.
 
 ### `vendor_categories`
 
@@ -300,7 +328,7 @@ Index: `(vendor_profile_id)` for save counts.
 |--------|------|-------|
 | `reference` | string(24) unique | `KC-YYYY-000123` |
 | `series_id` | FK → booking_series nullable, nullOnDelete | |
-| `customer_id` | FK → users, cascade | |
+| `customer_id` | FK → users, cascade | `DomainGuard`: must not equal `vendor_profile.user_id` |
 | `vendor_profile_id` | FK, cascade | |
 | `service_id` | FK, restrict | |
 | `status` | enum(`requested`,`confirmed`,`in_progress`,`completed`,`cancelled`,`declined`) | default `requested`, indexed |
@@ -310,7 +338,6 @@ Index: `(vendor_profile_id)` for save counts.
 | `quoted_price` | unsignedBigInteger nullable | vendor-set for `quote` |
 | `addons_total` | unsignedBigInteger default 0 | |
 | `total_amount` | unsignedBigInteger nullable | final agreed amount |
-| `deposit_amount` | unsignedBigInteger nullable | = total × deposit % |
 | `customer_notes` | text nullable | |
 | `vendor_notes` | text nullable | |
 | `address_line`, `area`, `district` | string | **snapshot** — address edits must not rewrite history |
@@ -375,7 +402,7 @@ Indexes: `(vendor_profile_id, scheduled_at)`, `(customer_id, status, scheduled_a
 | `updated_by` | FK → users nullable | |
 | `timestamps` | | |
 
-Seeded keys: `commission_rate` (0.10), `deposit_percentage` (0.30), `cancellation_window_hours` (24), `reminder_lead_hours` (24), `payout_hold_days` (3).
+Seeded keys: `commission_rate` (0.10), `cancellation_window_hours` (24), `reminder_lead_hours` (24), `payout_hold_days` (3).
 
 ### `payments`
 
@@ -383,21 +410,21 @@ Seeded keys: `commission_rate` (0.10), `deposit_percentage` (0.30), `cancellatio
 |--------|------|-------|
 | `booking_id` | FK, cascade | indexed |
 | `reference` | string(32) unique | internal |
-| `type` | enum(`deposit`,`balance`,`full`,`refund`) | |
+| `type` | enum(`full`,`refund`) | |
 | `gateway` | enum(`sslcommerz`,`bkash`,`nagad`,`manual`) | |
 | `gateway_reference` | string(120) nullable | unique when present |
 | `amount` | unsignedBigInteger | poisha, positive for all types |
 | `currency` | char(3) default `BDT` | |
-| `status` | enum(`pending`,`authorized`,`held`,`released`,`refunded`,`failed`,`cancelled`) | indexed |
+| `status` | enum(`pending`,`authorized`,`paid`,`settled`,`refunded`,`failed`,`cancelled`) | indexed |
 | `platform_fee` | unsignedBigInteger default 0 | commission at time of payment |
-| `vendor_amount` | unsignedBigInteger nullable | amount − fee (for released) |
+| `vendor_amount` | unsignedBigInteger nullable | amount − fee (on settlement) |
 | `parent_payment_id` | FK → payments nullable | refunds point at the original |
-| `paid_at`, `released_at` | timestamp nullable | |
+| `paid_at`, `settled_at` | timestamp nullable | |
 | `failed_reason` | string(255) nullable | |
 | `gateway_payload` | json nullable | raw callback, for audit only |
 | `timestamps` | | index(`(booking_id, status)`) |
 
-**State machine:** `pending → authorized → held → released`; `pending|held → failed|cancelled`; `held|released → refunded`. Only `held → released` credits the vendor ledger, and only on `booking.completed`.
+**State machine (provisional — payment flow to be discussed during the build):** `pending → authorized → paid → settled`; `pending|paid → failed|cancelled`; `paid|settled → refunded`. Only `paid → settled` credits the vendor ledger, after the job is validated as done and commission is deducted.
 
 ### `invoices`
 
@@ -434,22 +461,6 @@ Seeded keys: `commission_rate` (0.10), `deposit_percentage` (0.30), `cancellatio
 | `amount` | unsignedBigInteger | |
 | `timestamps` | | unique(`payment_id`) — one payout per payment |
 
-### `audit_logs`
-
-| Column | Type | Notes |
-|--------|------|-------|
-| `actor_id` | FK → users nullable, nullOnDelete | |
-| `actor_role` | string(20) | snapshot at action time |
-| `action` | string(80) | `vendor.approved`, `payment.refunded`, `user.banned` |
-| `subject_type` | string(120) nullable | morph alias |
-| `subject_id` | unsignedBigInteger nullable | |
-| `before`, `after` | json nullable | diff only |
-| `ip` | string(45) nullable | |
-| `user_agent` | string(255) nullable | |
-| `created_at` | timestamp | append-only, no `updated_at` |
-
-Indexes: `(actor_id)`, `(subject_type, subject_id)`, `(action, created_at)`.
-
 ---
 
 ## Phase 7
@@ -459,7 +470,7 @@ Indexes: `(actor_id)`, `(subject_type, subject_id)`, `(action, created_at)`.
 | Column | Type | Notes |
 |--------|------|-------|
 | `booking_id` | FK, cascade, **unique** | one review per booking |
-| `customer_id` | FK → users, cascade | |
+| `customer_id` | FK → users, cascade | `DomainGuard`: must not equal `vendor_profile.user_id` |
 | `vendor_profile_id` | FK, cascade | indexed with status |
 | `rating` | tinyint unsigned | 1–5, enforced |
 | `comment` | text nullable | max 1,500 |
@@ -526,7 +537,7 @@ Index: `(user_id, read_at, created_at)`.
 | `reason` | string(120) | |
 | `description` | text | |
 | `status` | enum(`open`,`under_review`,`resolved`,`rejected`) | indexed |
-| `assigned_to` | FK → users nullable | support/admin |
+| `assigned_to` | FK → users nullable | support/admin (`DomainGuard`: cannot be a party) |
 | `resolution` | text nullable | required to resolve |
 | `refund_amount` | unsignedBigInteger nullable | |
 | `resolved_by` | FK → users nullable | |
@@ -636,7 +647,7 @@ Index: `(user_id, read_at, created_at)`.
 | `views` | unsignedInteger default 0 | |
 | `bookings_requested` | unsignedInteger default 0 | |
 | `bookings_completed` | unsignedInteger default 0 | |
-| `gross_earnings` | unsignedBigInteger default 0 | released payments only |
+| `gross_earnings` | unsignedBigInteger default 0 | settled payments only |
 | `timestamps` | | unique(`vendor_profile_id`,`date`) |
 
 ---
@@ -681,25 +692,26 @@ users 1─* audit_logs (actor)
 
 | Seeder | Produces |
 |--------|----------|
-| `RoleUserSeeder` | 1 admin, 1 support, 5 customers, 8 vendors (mixed verification states) |
+| `RoleUserSeeder` | 1 `admin`, 1 `support` (both `account_type = staff`, Spatie roles assigned, `php artisan permission:cache-reset` run), 5 marketplace clients, 8 marketplace users with `vendor_profiles` (mixed `verification_status` and `operational_status`) |
 | `CategorySeeder` | 6 top-level categories, 3 subcategories each (18 total) |
 | `VendorSeeder` | Approved profiles with docs, areas, portfolio, 2–4 services + add-ons, weekly availability |
 | `BookingSeeder` | ~60 bookings across every status, spread over 90 days, with histories and proposals |
-| `PaymentSeeder` | Deposits, balances, released escrow, 2 refunds, 2 failed attempts |
+| `PaymentSeeder` | Upfront payments, settled payouts, 2 refunds, 2 failed attempts |
 | `ReviewSeeder` | Published/pending/hidden reviews across vendors |
 | `DisputeSeeder` | 3 open, 2 resolved disputes with events |
 | `AnalyticsSeeder` | 120 days of `vendor_views` + `vendor_daily_stats` |
 | `DemoSeeder` | Orchestrates all of the above; `php artisan db:seed --class=DemoSeeder` |
 
-Factories: `UserFactory`, `UserAddressFactory`, `VendorProfileFactory` (states: `pending`, `approved`, `rejected`), `VendorDocumentFactory`, `CategoryFactory`, `ServiceFactory` (states: `fixed`, `hourly`, `quote`), `BookingFactory` (states per status), `PaymentFactory`, `ReviewFactory`, `MessageFactory`, `DisputeFactory`.
+Factories: `UserFactory` (states: `staff`, `suspended`, `banned`), `UserAddressFactory`, `VendorProfileFactory` (states: `pending`, `approved`, `rejected`, `suspended`), `VendorDocumentFactory`, `CategoryFactory`, `ServiceFactory` (states: `fixed`, `hourly`, `quote`), `BookingFactory` (states per status), `PaymentFactory`, `ReviewFactory`, `MessageFactory`, `DisputeFactory`.
 
 ## Package impact
 
-No package changes the schema. The server-rendered Blade/HTML/CSS frontend adds **no frontend framework package**: it reuses the existing `tailwindcss ^4`, `@tailwindcss/vite ^4`, `vite ^8`, and `laravel-vite-plugin ^3.2`, with minimal vanilla JS in `resources/js/app.js` and inline SVG icons. Approved additions:
+The server-rendered Blade/HTML/CSS frontend adds **no frontend framework package**: it reuses the existing `tailwindcss ^4`, `@tailwindcss/vite ^4`, `vite ^8`, and `laravel-vite-plugin ^3.2`, with minimal vanilla JS in `resources/js/app.js` and inline SVG icons. Approved additions:
 
 | Package | Purpose | Phase |
 |---------|---------|-------|
-| `laravel/fortify ^1.45` | Headless auth engine (login/logout, password reset, email verification) wired to app-owned Blade views. No schema impact: it uses the existing `users`, `sessions`, `password_reset_tokens` tables. 2FA/passkeys stay disabled, so its optional `two_factor` migration is never published. | 1 |
+| `laravel/fortify ^1.45` | Headless auth engine (login/logout, password reset, email verification, and **2FA**). Uses the existing `users`, `sessions`, `password_reset_tokens` tables plus the 2FA columns (`two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`). Enforced for `staff` via middleware. | 1 |
+| `spatie/laravel-permission` | Staff-only RBAC (`admin`, `support`) with 8–12 coarse permissions max. Never used for marketplace client/vendor capabilities. | 1 |
 | `leaflet` (npm) | Map view with OpenStreetMap tiles (D3) | 4 |
 | `barryvdh/laravel-dompdf` | PDF invoices/reports (D8) | 6 |
 | `league/csv` | CSV export | 10 |

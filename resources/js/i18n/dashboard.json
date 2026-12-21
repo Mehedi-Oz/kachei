@@ -1,0 +1,90 @@
+{
+    "en": {
+        "search_placeholder": "Search electrician, plumber, area...",
+        "menu_profile": "Profile",
+        "menu_settings": "Settings",
+        "menu_logout": "Log out",
+        "nav_overview": "Overview",
+        "nav_bookings": "Bookings",
+        "nav_messages": "Messages",
+        "nav_reviews": "Reviews",
+        "nav_account": "Account",
+        "greeting": "Welcome back, Nusrat",
+        "sections": {
+            "overview": {
+                "sub": "Overview of your local service activity.",
+                "icon": "event_available",
+                "title": "Nothing here yet",
+                "body": "Your bookings will show up here once you request or schedule a service."
+            },
+            "bookings": {
+                "sub": "Upcoming and past service requests.",
+                "icon": "calendar_month",
+                "title": "No bookings yet",
+                "body": "Your scheduled and completed bookings will appear here."
+            },
+            "messages": {
+                "sub": "Conversations with local professionals and customers.",
+                "icon": "chat_bubble_outline",
+                "title": "No messages yet",
+                "body": "Direct messages for active bookings will show up here."
+            },
+            "reviews": {
+                "sub": "Ratings and feedback from completed jobs.",
+                "icon": "star_outline",
+                "title": "No reviews yet",
+                "body": "Reviews from verified bookings will appear here."
+            },
+            "account": {
+                "sub": "Profile, contact details, and preferences.",
+                "icon": "manage_accounts",
+                "title": "Account settings",
+                "body": "Profile and notification controls will be wired here."
+            }
+        }
+    },
+    "bn": {
+        "search_placeholder": "ইলেকট্রিশিয়ান, প্লাম্বার বা এলাকা খুঁজুন...",
+        "menu_profile": "প্রোফাইল",
+        "menu_settings": "সেটিংস",
+        "menu_logout": "লগ আউট",
+        "nav_overview": "ওভারভিউ",
+        "nav_bookings": "বুকিং",
+        "nav_messages": "মেসেজ",
+        "nav_reviews": "রিভিউ",
+        "nav_account": "অ্যাকাউন্ট",
+        "greeting": "স্বাগতম, নুসরাত",
+        "sections": {
+            "overview": {
+                "sub": "আপনার স্থানীয় সেবার কার্যক্রমের সারসংক্ষেপ।",
+                "icon": "event_available",
+                "title": "এখনও কিছু নেই",
+                "body": "কোনো সেবা বুক করলে আপনার বুকিংগুলো এখানে দেখা যাবে।"
+            },
+            "bookings": {
+                "sub": "আসন্ন ও পূর্ববর্তী সেবার অনুরোধসমূহ।",
+                "icon": "calendar_month",
+                "title": "কোনো বুকিং নেই",
+                "body": "আপনার নির্ধারিত ও সম্পন্ন হওয়া বুকিং এখানে দেখাবে।"
+            },
+            "messages": {
+                "sub": "পেশাদার ও গ্রাহকদের সাথে কথোপকথন।",
+                "icon": "chat_bubble_outline",
+                "title": "কোনো মেসেজ নেই",
+                "body": "চলমান বুকিং সংক্রান্ত মেসেজ এখানে দেখা যাবে।"
+            },
+            "reviews": {
+                "sub": "সম্পন্ন কাজের রেটিং ও মতামত।",
+                "icon": "star_outline",
+                "title": "কোনো রিভিউ নেই",
+                "body": "যাচাইকৃত বুকিংয়ের রিভিউ এখানে দেখা যাবে।"
+            },
+            "account": {
+                "sub": "প্রোফাইল, যোগাযোগের তথ্য ও পছন্দসমূহ।",
+                "icon": "manage_accounts",
+                "title": "অ্যাকাউন্ট সেটিংস",
+                "body": "প্রোফাইল ও নোটিফিকেশন নিয়ন্ত্রণ এখানে যুক্ত হবে।"
+            }
+        }
+    }
+}

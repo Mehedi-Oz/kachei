@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Kachei — Client & Vendor surface (entry point)
+
+   Sand & Sage: warm paper, forest primary, copper accent. This is the only
+   surface allowed real photography and marketing copy.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../../storage/framework/views/*.php';
+@source '../../views/client-vendor/**/*.blade.php';
+@source '../../views/components/client-vendor/**/*.blade.php';
+
+@import '../base/tokens.css';
+@import 'tokens.css';
+@import 'landing.css';

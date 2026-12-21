@@ -1,0 +1,16 @@
+/* ==========================================================================
+   Kachei — Support surface (entry point)
+
+   Same Sand & Sage family as the client/vendor surface, denser and quieter:
+   no photography, no marketing copy, functional only.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../../storage/framework/views/*.php';
+@source '../../views/support/**/*.blade.php';
+@source '../../views/components/support/**/*.blade.php';
+
+@import '../base/tokens.css';
+@import 'tokens.css';

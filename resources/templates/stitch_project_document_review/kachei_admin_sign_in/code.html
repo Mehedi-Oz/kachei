@@ -1,0 +1,321 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kachei — Admin Sign In</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sand-paper': '#F4EFE6',
+        'on-sand-paper': '#2F2C25',
+        'surface': '#FFFDF8',
+        'on-surface': '#2F2C25',
+        'surface-secondary': '#ECE4D6',
+        'on-surface-secondary': '#2F2C25',
+        'primary': '#244B3D',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#173A30',
+        'on-primary-deep': '#F4EFE6',
+        'secondary': '#4A5B43',
+        'on-secondary': '#FFFFFF',
+        'leaf': '#3B7056',
+        'on-leaf': '#FFFFFF',
+        'accent-soft': '#E0E7D8',
+        'on-accent-soft': '#1D3028',
+        'lime-tint': '#D7DFB0',
+        'on-lime-tint': '#1D3028',
+        'copper': '#DB9761',
+        'on-copper': '#1D1C16',
+        'ink-secondary': '#4A463B',
+        'muted': '#675F4F',
+        'outline': '#D3C8B4',
+        'outline-variant': '#E4DCCD',
+        'success': '#35624A',
+        'on-success': '#FFFFFF',
+        'warning': '#8A5A12',
+        'on-warning': '#FFFFFF',
+        'danger': '#9D3628',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '10px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '72px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Nunito Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.72px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.48px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.54px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.42px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.24px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'bangla-body': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-primary-deep text-on-primary-deep font-body antialiased flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Minimal Internal Header -->
+  <header class="w-full max-w-md mx-auto px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between">
+    <div class="flex items-center gap-gutter-sm">
+      <span class="material-symbols-outlined text-title-lg text-on-primary-deep" aria-hidden="true">admin_panel_settings</span>
+      <span class="font-display text-title-md text-on-primary-deep" data-design-text-token="title-md">Kachei — Admin</span>
+    </div>
+    <span class="font-label text-label-sm text-on-primary-deep px-gutter-sm py-1 rounded-sm border border-leaf" data-design-text-token="label-sm">
+      Restricted
+    </span>
+  </header>
+
+  <!-- Centered Security Console Card -->
+  <main class="w-full max-w-md mx-auto px-page-margin py-gutter-md flex-1 flex flex-col justify-center gap-gutter-md">
+    <section class="w-full bg-surface text-on-surface rounded-sm border border-outline p-gutter-lg sm:p-gutter-xl flex flex-col gap-gutter-lg">
+
+      <!-- Step 1: Email + Password -->
+      <div id="step-credentials" class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Administrator sign in</h1>
+          <p class="font-body text-body-sm text-ink-secondary text-pretty" data-design-text-token="body-sm">
+            Invite-only access. Every attempt is recorded in the audit log.
+          </p>
+        </div>
+
+        <form id="admin-cred-form" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="admin-email" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Work email</label>
+            <input id="admin-email" type="email" autocomplete="username" placeholder="admin@kachei.bd" class="w-full min-h-12 px-gutter-md py-2.5 rounded-sm bg-surface text-on-surface border border-outline placeholder:text-muted font-body text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <label for="admin-password" class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Password</label>
+              <a href="../admin-forgot-password/AdminForgotPassword.html" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">
+                Forgot password?
+              </a>
+            </div>
+            <div class="relative">
+              <input id="admin-password" type="password" autocomplete="current-password" placeholder="Enter password" class="w-full min-h-12 pl-gutter-md pr-12 py-2.5 rounded-sm bg-surface text-on-surface border border-outline placeholder:text-muted font-body text-body-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              <button type="button" id="toggle-admin-pw" aria-label="Show password" class="absolute inset-y-0 right-0 px-gutter-md inline-flex items-center justify-center text-muted hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="cred-error" hidden class="font-body text-body-sm text-danger bg-surface-secondary border border-outline px-gutter-md py-2.5 rounded-sm" role="alert" data-design-text-token="body-sm">
+            Incorrect email, password or code.
+          </p>
+
+          <button type="submit" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <span data-design-text-token="label-lg">Continue to 2-step verification</span>
+          </button>
+        </form>
+
+        <div class="pt-gutter-sm border-t border-outline-variant flex items-center justify-between gap-gutter-sm">
+          <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">5 failed attempts lock account</span>
+          <button type="button" id="preview-totp-btn" class="font-label text-label-sm text-primary hover:underline" data-design-text-token="label-sm">
+            Preview Step 2
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Mandatory TOTP -->
+      <div id="step-totp" hidden class="flex flex-col gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Step 2 of 2 · Mandatory MFA</span>
+            <button type="button" id="back-to-cred-btn" class="font-label text-label-sm text-ink-secondary hover:text-on-surface" data-design-text-token="label-sm">
+              Change account
+            </button>
+          </div>
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Authenticator code</h2>
+          <p class="font-body text-body-sm text-ink-secondary text-pretty" data-design-text-token="body-sm">
+            Enter the 6-digit code from your authenticator app. Device trust is disabled for Admin accounts.
+          </p>
+        </div>
+
+        <form id="admin-totp-form" class="flex flex-col gap-gutter-md" novalidate>
+          <div class="grid grid-cols-6 gap-gutter-sm" role="group" aria-label="6-digit authenticator code">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 1" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" class="admin-totp w-full min-h-[50px] text-center rounded-sm bg-surface text-on-surface border border-outline font-headline text-title-lg tabular-nums focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+          </div>
+
+          <p id="totp-error" hidden class="font-body text-body-sm text-danger bg-surface-secondary border border-outline px-gutter-md py-2.5 rounded-sm" role="alert" data-design-text-token="body-sm">
+            Incorrect email, password or code.
+          </p>
+
+          <button type="submit" class="w-full min-h-12 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+            <span data-design-text-token="label-lg">Verify &amp; open console</span>
+          </button>
+
+          <p id="totp-success" hidden class="font-body text-body-sm text-success bg-accent-soft px-gutter-md py-2.5 rounded-sm" data-design-text-token="body-sm">
+            Authenticated — short-lived admin session started.
+          </p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Security / Session Notice (replaces marketing content pane) -->
+    <aside class="w-full bg-primary text-on-primary-deep rounded-sm border border-leaf p-gutter-md flex items-start gap-gutter-sm" aria-label="Last sign-in notice">
+      <span class="material-symbols-outlined text-title-md text-on-primary-deep shrink-0 mt-0.5" aria-hidden="true">history</span>
+      <p class="font-body text-body-sm text-on-primary-deep text-pretty tabular-nums" data-design-text-token="body-sm">
+        Last sign-in: Dec 17, 2026, 14:02 — Dhaka, Bangladesh (Chrome, Android). Not you? Contact another admin immediately.
+      </p>
+    </aside>
+  </main>
+
+  <footer class="w-full max-w-md mx-auto px-page-margin py-gutter-lg text-center">
+    <p class="font-body text-body-sm text-on-primary-deep" data-design-text-token="body-sm">
+      Internal Admin Console · All sessions audit-logged
+    </p>
+  </footer>
+
+  <script>
+    (function () {
+      const stepCred = document.getElementById('step-credentials');
+      const stepTotp = document.getElementById('step-totp');
+      const credForm = document.getElementById('admin-cred-form');
+      const emailInput = document.getElementById('admin-email');
+      const pwInput = document.getElementById('admin-password');
+      const credErr = document.getElementById('cred-error');
+      const pwToggle = document.getElementById('toggle-admin-pw');
+      const previewTotp = document.getElementById('preview-totp-btn');
+      const backBtn = document.getElementById('back-to-cred-btn');
+
+      function showTotp() {
+        if (stepCred) stepCred.setAttribute('hidden', '');
+        if (stepTotp) stepTotp.removeAttribute('hidden');
+      }
+
+      if (pwToggle && pwInput) {
+        pwToggle.addEventListener('click', function () {
+          const isPw = pwInput.type === 'password';
+          pwInput.type = isPw ? 'text' : 'password';
+          pwToggle.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+          pwToggle.querySelector('.material-symbols-outlined').textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      }
+
+      if (credForm) {
+        credForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const emailVal = emailInput ? emailInput.value.trim() : '';
+          const pwVal = pwInput ? pwInput.value : '';
+          if (!emailVal || !emailVal.includes('@') || pwVal.length < 8) {
+            if (credErr) credErr.removeAttribute('hidden');
+          } else {
+            if (credErr) credErr.setAttribute('hidden', '');
+            showTotp();
+          }
+        });
+      }
+
+      if (previewTotp) previewTotp.addEventListener('click', showTotp);
+      if (backBtn) {
+        backBtn.addEventListener('click', function () {
+          if (stepTotp) stepTotp.setAttribute('hidden', '');
+          if (stepCred) stepCred.removeAttribute('hidden');
+        });
+      }
+
+      const boxes = Array.from(document.querySelectorAll('.admin-totp'));
+      boxes.forEach(function (box, idx) {
+        box.addEventListener('input', function () {
+          box.value = box.value.replace(/\D/g, '').slice(0, 1);
+          if (box.value && idx < boxes.length - 1) boxes[idx + 1].focus();
+        });
+        box.addEventListener('keydown', function (e) {
+          if (e.key === 'Backspace' && !box.value && idx > 0) boxes[idx - 1].focus();
+        });
+      });
+
+      const totpForm = document.getElementById('admin-totp-form');
+      const totpErr = document.getElementById('totp-error');
+      const totpOk = document.getElementById('totp-success');
+      if (totpForm) {
+        totpForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          const code = boxes.map(function (b) { return b.value; }).join('');
+          if (code.length < 6) {
+            if (totpErr) totpErr.removeAttribute('hidden');
+            if (totpOk) totpOk.setAttribute('hidden', '');
+          } else {
+            if (totpErr) totpErr.setAttribute('hidden', '');
+            if (totpOk) totpOk.removeAttribute('hidden');
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

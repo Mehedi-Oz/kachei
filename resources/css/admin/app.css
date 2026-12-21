@@ -1,0 +1,16 @@
+/* ==========================================================================
+   Kachei — Admin surface (entry point)
+
+   Forest-deep severity: dark surface, paper text, no decorative accent, no
+   photography, minimal motion.
+   ========================================================================== */
+
+@import 'tailwindcss';
+
+@source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../../storage/framework/views/*.php';
+@source '../../views/admin/**/*.blade.php';
+@source '../../views/components/admin/**/*.blade.php';
+
+@import '../base/tokens.css';
+@import 'tokens.css';

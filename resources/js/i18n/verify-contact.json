@@ -1,0 +1,26 @@
+{
+    "en": {
+        "chan_phone": "Phone OTP",
+        "chan_email": "Email link",
+        "verify_phone_title": "Verify your phone number",
+        "err_otp": "Please enter all 6 digits from your SMS.",
+        "btn_verify": "Verify & continue",
+        "link_change_contact": "Use a different number",
+        "verify_email_title": "Check your email",
+        "btn_resend_email": "Resend verification email",
+        "link_change_email": "Use a different email address",
+        "footer_note": "Dhaka, Bangladesh · Support: +880 1700-000000"
+    },
+    "bn": {
+        "chan_phone": "ফোন ওটিপি",
+        "chan_email": "ইমেইল লিংক",
+        "verify_phone_title": "আপনার মোবাইল নম্বর যাচাই করুন",
+        "err_otp": "অনুগ্রহ করে এসএমএস থেকে প্রাপ্ত ৬ সংখ্যার কোডটি লিখুন।",
+        "btn_verify": "যাচাই করুন ও এগিয়ে যান",
+        "link_change_contact": "ভিন্ন নম্বর ব্যবহার করুন",
+        "verify_email_title": "আপনার ইমেইল চেক করুন",
+        "btn_resend_email": "ভেরিফিকেশন ইমেইল আবার পাঠান",
+        "link_change_email": "ভিন্ন ইমেইল ব্যবহার করুন",
+        "footer_note": "ঢাকা, বাংলাদেশ · হেল্পলাইন: +৮৮০ ১৭০০-০০০০০০"
+    }
+}

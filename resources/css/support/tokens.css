@@ -1,0 +1,17 @@
+/* ==========================================================================
+   Kachei — Support tokens
+
+   Same Sand & Sage family as Client & Vendor, tuned quieter: a flat top bar,
+   smaller chrome, no photography.
+   ========================================================================== */
+
+:root {
+    --chrome-height: 56px;
+    --sidebar-width: 224px;
+
+    /* Support pages sit on paper with no marketing sections, so the status
+       colours need a touch more contrast against the card surface. */
+    --color-success: #2f5a43;
+    --color-warning: #81530f;
+    --color-danger: #932f22;
+}

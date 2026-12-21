@@ -1,0 +1,346 @@
+/* ==========================================================================
+   Kachei — Landing page (warm canvas, teal, saffron)
+
+   The landing page is the only page using this theme. Shared Sand & Sage
+   tokens stay on :root for the sign-in, register and dashboard pages; the
+   landing page overrides the colliding tokens on body[data-page='landing'].
+   ========================================================================== */
+
+/* Landing webfonts live in public/assets/fonts/landing-fonts.css so they
+   resolve from the app origin in both Vite dev and production builds. */
+
+/* ------------------------------------------------------ landing tokens
+   These override the shared Sand & Sage tokens only on the landing page. */
+
+body[data-page='landing'] {
+    --nav-h: 64px;
+
+    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-bangla: 'Hind Siliguri', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+    /* Colliding shared palette tokens */
+    --color-surface: #FFFFFF;
+    --color-on-surface: #0F172A;
+    --color-primary: #0F766E;
+    --color-on-primary: #FFFFFF;
+    --color-muted: #64748B;
+    --color-success: #15803D;
+    --color-on-success: #FFFFFF;
+
+    /* Restore Tailwind's default spacing after the shared scale override */
+    --spacing-5: 20px;
+    --spacing-6: 24px;
+    --spacing-8: 32px;
+    --spacing-10: 40px;
+
+    /* Colliding shared radii */
+    --radius-lg: 8px;
+
+    /* Colliding shared type ramp */
+    --text-display-lg: 56px;
+    --text-display-lg--line-height: 62px;
+    --text-display-lg--letter-spacing: -0.5px;
+    --text-display-lg--font-weight: 800;
+
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 38px;
+    --text-display-lg-mobile--letter-spacing: -0.25px;
+    --text-display-lg-mobile--font-weight: 800;
+
+    --text-headline-lg: 48px;
+    --text-headline-lg--line-height: 54px;
+    --text-headline-lg--letter-spacing: -0.5px;
+    --text-headline-lg--font-weight: 800;
+
+    --text-headline-lg-mobile: 32px;
+    --text-headline-lg-mobile--line-height: 38px;
+    --text-headline-lg-mobile--letter-spacing: -0.25px;
+    --text-headline-lg-mobile--font-weight: 800;
+
+    --text-headline-md: 44px;
+    --text-headline-md--line-height: 50px;
+    --text-headline-md--letter-spacing: -0.5px;
+    --text-headline-md--font-weight: 800;
+
+    --text-headline-sm: 28px;
+    --text-headline-sm--line-height: 34px;
+    --text-headline-sm--letter-spacing: -0.25px;
+    --text-headline-sm--font-weight: 800;
+
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 28px;
+    --text-title-lg--font-weight: 700;
+
+    --text-title-md: 18px;
+    --text-title-md--line-height: 26px;
+    --text-title-md--font-weight: 600;
+
+    --text-body-lg: 18px;
+    --text-body-lg--line-height: 28px;
+
+    --text-body-md: 16px;
+    --text-body-md--line-height: 26px;
+
+    --text-body-sm: 14px;
+    --text-body-sm--line-height: 22px;
+
+    --text-label-lg: 16px;
+    --text-label-lg--line-height: 20px;
+
+    --text-label-md: 14px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0px;
+
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0px;
+
+    /* Colliding motion token */
+    --transition-duration-surface-enter: 300ms;
+}
+
+@media (max-width: 767px) {
+    body[data-page='landing'] {
+        --nav-h: 56px;
+    }
+}
+
+/* ------------------------------------------------ fluid desktop scale
+   The landing design targets a ~1600px-wide desktop (1360px container).
+   On 1280x720, 1366x768, 1440x900 and 1536x864 laptops the desktop layout
+   still triggers, so the fixed desktop sizes looked zoomed in. Scale
+   type, spacing and the container down gently with the viewport (value /
+   1600 * 100vw), clamped to the original values so 1600px and wider are
+   untouched. Kept at ~85% on 1280-1366 so the page stays comfortable and
+   not tiny. */
+
+@media (min-width: 1024px) {
+    body[data-page='landing'] {
+        --nav-h: clamp(56px, 4vw, 64px);
+        --spacing-nav-h: clamp(56px, 4vw, 64px);
+
+        --spacing-panel-gutter: clamp(14px, 1vw, 16px);
+        --spacing-panel-pad: clamp(40px, 4vw, 64px);
+        --spacing-panel-pad-sm: clamp(18px, 1.5vw, 24px);
+        --spacing-panel-gap: clamp(12px, 1vw, 16px);
+        --spacing-panel-gap-sm: clamp(9px, 0.75vw, 12px);
+        --spacing-section-pad: clamp(32px, 2.5vw, 40px);
+        --spacing-section-pad-sm: clamp(24px, 2vw, 32px);
+
+        --spacing-gutter-md: clamp(14px, 1vw, 16px);
+        --spacing-gutter-lg: clamp(20px, 1.5vw, 24px);
+        --spacing-gutter-xl: clamp(24px, 2vw, 32px);
+
+        --radius-panel: clamp(24px, 2vw, 32px);
+        --radius-panel-sm: clamp(18px, 1.5vw, 24px);
+        --radius-card: clamp(14px, 1vw, 16px);
+        --radius-control: clamp(10px, 0.75vw, 12px);
+
+        --text-display-lg: clamp(40px, 3.5vw, 56px);
+        --text-display-lg--line-height: clamp(46px, 3.875vw, 62px);
+        --text-display-lg--letter-spacing: -0.4px;
+
+        --text-headline-lg: clamp(34px, 3vw, 48px);
+        --text-headline-lg--line-height: clamp(40px, 3.375vw, 54px);
+        --text-headline-lg--letter-spacing: -0.4px;
+
+        --text-headline-md: clamp(30px, 2.75vw, 44px);
+        --text-headline-md--line-height: clamp(36px, 3.125vw, 50px);
+        --text-headline-md--letter-spacing: -0.35px;
+
+        --text-headline-sm: clamp(21px, 1.75vw, 28px);
+        --text-headline-sm--line-height: clamp(27px, 2.125vw, 34px);
+
+        --text-title-lg: clamp(18px, 1.25vw, 20px);
+        --text-title-lg--line-height: clamp(25px, 1.75vw, 28px);
+
+        --text-title-md: clamp(16px, 1.125vw, 18px);
+        --text-title-md--line-height: clamp(23px, 1.625vw, 26px);
+
+        --text-body-lg: clamp(16px, 1.125vw, 18px);
+        --text-body-lg--line-height: clamp(25px, 1.75vw, 28px);
+
+        --text-body-md: clamp(15px, 1vw, 16px);
+        --text-body-md--line-height: clamp(23px, 1.625vw, 26px);
+
+        --text-body-sm: clamp(13px, 0.875vw, 14px);
+        --text-body-sm--line-height: clamp(20px, 1.375vw, 22px);
+
+        --text-label-lg: clamp(14px, 1vw, 16px);
+        --text-label-lg--line-height: 20px;
+
+        --text-label-md: clamp(13px, 0.875vw, 14px);
+        --text-label-md--line-height: 18px;
+
+        --text-label-sm: clamp(12px, 0.75vw, 12px);
+        --text-label-sm--line-height: 16px;
+    }
+
+    /* Scale the 1360px container with the viewport instead of letting it
+       fill a 1280/1366 screen edge to edge. */
+    body[data-page='landing'] .max-w-\[1360px\] {
+        max-width: clamp(940px, 86vw, 1360px);
+    }
+
+    body[data-page='landing'] .hero-panel {
+        padding: clamp(40px, 4vw, 64px) clamp(22px, 2vw, 32px) clamp(22px, 2vw, 32px);
+    }
+
+    body[data-page='landing'] .hero-photo-grid {
+        grid-auto-rows: clamp(150px, 12.5vw, 200px);
+        gap: clamp(10px, 0.75vw, 12px);
+    }
+
+    body[data-page='landing'] .hero-photo-grid > * {
+        min-height: 0;
+    }
+
+    body[data-page='landing'] .pros-grid {
+        grid-auto-rows: minmax(clamp(150px, 11.875vw, 190px), auto);
+    }
+
+    body[data-page='landing'] #help > div {
+        min-height: clamp(460px, 35vw, 560px);
+        padding: clamp(32px, 3vw, 48px);
+    }
+
+    body[data-page='landing'] .cta-panel {
+        padding-top: clamp(52px, 5vw, 80px);
+        padding-bottom: clamp(52px, 5vw, 80px);
+    }
+}
+
+/* ---------------------------------------------------------------- base */
+
+html:has(body[data-page='landing']) {
+    scroll-behavior: smooth;
+}
+
+body[data-page='landing'] section[id] {
+    scroll-margin-top: calc(var(--nav-h) + 16px);
+}
+
+/* ------------------------------------------------------------- panels */
+
+.hero-gradient {
+    background: linear-gradient(135deg, #0F766E 0%, #115E59 55%, #134E4A 100%);
+}
+
+/* Sticky landing header. It overlays the canvas, so it carries the same warm
+   tone rather than pure white, and blurs whatever scrolls beneath it instead
+   of cutting it off with a hard edge. */
+body[data-page='landing'] .landing-header {
+    background-color: #FAF9F6;
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    body[data-page='landing'] .landing-header {
+        background-color: rgb(250 249 246 / 0.82);
+        -webkit-backdrop-filter: blur(12px) saturate(140%);
+        backdrop-filter: blur(12px) saturate(140%);
+    }
+}
+
+.help-warm-glow {
+    background-color: #FAF7F2;
+    background-image: radial-gradient(circle at 85% 8%, #FEF3C7 0%, rgba(254, 243, 199, 0) 55%);
+}
+
+/* -------------------------------------------------------------- bangla */
+
+html[lang='bn'] body[data-page='landing'] :is(h1, h2, h3) {
+    line-height: 1.35;
+}
+
+html[lang='bn'] body[data-page='landing'] .font-body {
+    line-height: 1.65;
+}
+
+/* -------------------------------------------------------------- motion */
+
+@keyframes heroFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero-animate {
+    animation: heroFadeUp 300ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* How it works draw-in. Everything stays visible without JS or with
+   reduced motion; app.js adds .flow-enabled only when it will animate. */
+.flow-enabled .flow-trunk-line {
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform 600ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.flow-enabled .flow-trunk-line.is-drawn {
+    transform: scaleY(1);
+}
+
+.flow-enabled .flow-branch {
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+}
+
+.flow-enabled .flow-branch path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 500ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.flow-enabled .flow-branch.is-drawn {
+    opacity: 1;
+}
+
+.flow-enabled .flow-branch.is-drawn path {
+    stroke-dashoffset: 0;
+}
+
+.flow-enabled .flow-step-card {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+        opacity 300ms ease-out,
+        transform 300ms ease-out;
+}
+
+.flow-enabled .flow-step-card.is-drawn {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:has(body[data-page='landing']) {
+        scroll-behavior: auto;
+    }
+
+    .hero-animate {
+        animation: none;
+    }
+
+    .flow-enabled .flow-trunk-line,
+    .flow-enabled .flow-step-card {
+        transform: none;
+    }
+
+    .flow-enabled .flow-trunk-line,
+    .flow-enabled .flow-branch,
+    .flow-enabled .flow-branch path,
+    .flow-enabled .flow-step-card {
+        transition: none;
+    }
+}

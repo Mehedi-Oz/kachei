@@ -1,0 +1,356 @@
+@import 'tailwindcss';
+
+/* ==========================================================================
+   Kachei — token base (shared by all three surfaces)
+
+   Loaded by each surface entry point, never by itself:
+
+       resources/css/client-vendor/app.css    Client & Vendor
+       resources/css/support/app.css          Support
+       resources/css/admin/app.css            Admin
+
+   The three surfaces share one palette (Sand & Sage), one type system and one
+   spacing scale; they differ in how much of it they use. Admin leans on
+   primary-deep, Support drops photography, Client & Vendor uses all of it.
+   Keeping the vocabulary in one place is what stops the surfaces drifting.
+   ========================================================================== */
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/* --------------------------------------------------------------- fonts
+   Instrument Sans carries every display, headline, title and label.
+   ---------------------------------------------------------------------- */
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('/assets/fonts/instrumentsans-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/assets/fonts/instrumentsans-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/assets/fonts/instrumentsans-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: italic;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/assets/fonts/instrumentsans-600-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Instrument Sans';
+    font-style: italic;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/assets/fonts/instrumentsans-700-italic.woff2') format('woff2');
+}
+
+/* Nunito Sans carries body copy. */
+@font-face {
+    font-family: 'Nunito Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/assets/fonts/nunitosans-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Nunito Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/assets/fonts/nunitosans-600.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Nunito Sans';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/assets/fonts/nunitosans-700.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Noto Sans Bengali';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/assets/fonts/notosansbengali-400.woff2') format('woff2');
+    unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+
+@font-face {
+    font-family: 'Noto Sans Bengali';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('/assets/fonts/notosansbengali-600.woff2') format('woff2');
+    unicode-range: U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC;
+}
+
+/* Material Symbols is subset to the ligatures the pages actually use, so the
+   icons stay one 76 KB request instead of a 4 MB variable font. */
+@font-face {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: 100 700;
+    font-display: block;
+    src: url('/assets/fonts/material-symbols-outlined.woff2') format('woff2');
+}
+
+@theme {
+    /* ---------------------------------------------------------------- type */
+    --font-sans: 'Nunito Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Nunito Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Instrument Sans', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Instrument Sans', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Instrument Sans', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Instrument Sans', 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-bangla: 'Noto Sans Bengali', 'Nunito Sans', ui-sans-serif, sans-serif;
+
+    /* the design system's named type ramp */
+    --text-display-lg: 48px;
+    --text-display-lg--line-height: 54px;
+    --text-display-lg--letter-spacing: -0.72px;
+    --text-display-lg--font-weight: 700;
+    --text-display-lg-mobile: 32px;
+    --text-display-lg-mobile--line-height: 38px;
+    --text-display-lg-mobile--letter-spacing: -0.48px;
+    --text-display-lg-mobile--font-weight: 700;
+    --text-headline-lg: 36px;
+    --text-headline-lg--line-height: 42px;
+    --text-headline-lg--letter-spacing: -0.54px;
+    --text-headline-lg--font-weight: 700;
+    --text-headline-lg-mobile: 28px;
+    --text-headline-lg-mobile--line-height: 34px;
+    --text-headline-lg-mobile--letter-spacing: -0.42px;
+    --text-headline-lg-mobile--font-weight: 700;
+    --text-headline-md: 24px;
+    --text-headline-md--line-height: 30px;
+    --text-headline-md--letter-spacing: -0.24px;
+    --text-headline-md--font-weight: 700;
+    --text-headline-sm: 20px;
+    --text-headline-sm--line-height: 26px;
+    --text-headline-sm--letter-spacing: -0.15px;
+    --text-headline-sm--font-weight: 600;
+    --text-title-lg: 18px;
+    --text-title-lg--line-height: 24px;
+    --text-title-lg--font-weight: 600;
+    --text-title-md: 16px;
+    --text-title-md--line-height: 22px;
+    --text-title-md--font-weight: 600;
+    --text-body-lg: 18px;
+    --text-body-lg--line-height: 28px;
+    --text-body-md: 16px;
+    --text-body-md--line-height: 26px;
+    --text-body-sm: 14px;
+    --text-body-sm--line-height: 21px;
+    --text-label-lg: 15px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--font-weight: 600;
+    --text-label-md: 13px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0.1px;
+    --text-label-md--font-weight: 600;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0.2px;
+    --text-label-sm--font-weight: 600;
+    --text-bangla-body: 16px;
+    --text-bangla-body--line-height: 26px;
+
+    /* ------------------------------------------------------------- spacing */
+    --spacing-1: 4px;
+    --spacing-2: 8px;
+    --spacing-3: 12px;
+    --spacing-4: 16px;
+    --spacing-5: 24px;
+    --spacing-6: 32px;
+    --spacing-8: 48px;
+    --spacing-10: 64px;
+
+    --spacing-gutter-xs: 4px;
+    --spacing-gutter-sm: 8px;
+    --spacing-gutter-md: 16px;
+    --spacing-gutter-lg: 24px;
+    --spacing-gutter-xl: 32px;
+    --spacing-section-sm: 48px;
+    --spacing-section-lg: 72px;
+    --spacing-page-margin: 20px;
+
+    /* -------------------------------------------------------------- radius */
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    /* -------------------------------------------------------------- shadow */
+    --shadow-sm: 0 1px 2px rgb(47 44 37 / 4%), 0 8px 22px rgb(47 44 37 / 5%);
+    --shadow-md: 0 2px 6px rgb(47 44 37 / 5%), 0 20px 44px rgb(47 44 37 / 9%);
+
+    /* -------------------------------------------------------------- motion */
+    --transition-duration-state-change: 150ms;
+    --transition-duration-surface-enter: 220ms;
+    --transition-duration-surface-exit: 150ms;
+    --ease-state-change: ease-out;
+    --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+    --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+
+    /* ----------------------------------------------------------- palette
+       Sand & Sage. One vocabulary for all three surfaces. */
+    --color-sand-paper: #f4efe6;
+    --color-on-sand-paper: #2f2c25;
+    --color-surface: #fffdf8;
+    --color-on-surface: #2f2c25;
+    --color-surface-secondary: #ece4d6;
+    --color-on-surface-secondary: #2f2c25;
+    --color-primary: #244b3d;
+    --color-on-primary: #ffffff;
+    --color-primary-deep: #173a30;
+    --color-on-primary-deep: #f4efe6;
+    --color-secondary: #4a5b43;
+    --color-on-secondary: #ffffff;
+    --color-leaf: #3b7056;
+    --color-on-leaf: #ffffff;
+    --color-accent-soft: #e0e7d8;
+    --color-on-accent-soft: #1d3028;
+    --color-lime-tint: #d7dfb0;
+    --color-on-lime-tint: #1d3028;
+    --color-copper: #db9761;
+    --color-on-copper: #1d1c16;
+    --color-ink-secondary: #4a463b;
+    --color-muted: #675f4f;
+    --color-outline: #d3c8b4;
+    --color-outline-variant: #e4dccd;
+    --color-success: #35624a;
+    --color-on-success: #ffffff;
+    --color-warning: #8a5a12;
+    --color-on-warning: #ffffff;
+    --color-danger: #9d3628;
+    --color-on-danger: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   Non-Tailwind tokens. The ported pages are pure utility markup, so these are
+   only what a hand-written rule or an inline style needs.
+   -------------------------------------------------------------------------- */
+
+:root {
+    --motion-fast: 120ms;
+    --motion-base: 200ms;
+    --motion-slow: 320ms;
+
+    /* role aliases, so hand-written CSS never hard-codes a hex */
+    --surface-page: var(--color-sand-paper);
+    --surface-card: var(--color-surface);
+    --text-primary: var(--color-on-sand-paper);
+    --border-line: var(--color-outline-variant);
+    --border-strong: var(--color-outline);
+
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-8: 48px;
+    --space-10: 64px;
+}
+
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        scroll-padding-top: 88px;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-body);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    img,
+    svg {
+        max-width: 100%;
+    }
+
+    /* the design toggles panels with [hidden] while keeping layout classes */
+    [hidden] {
+        display: none !important;
+    }
+
+    /* Material Symbols: one em per icon, coloured by the surrounding text */
+    .material-symbols-outlined {
+        font-family: 'Material Symbols Outlined';
+        font-size: 24px;
+        font-weight: normal;
+        font-style: normal;
+        font-feature-settings: 'liga';
+        line-height: 1;
+        letter-spacing: normal;
+        text-transform: none;
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        word-wrap: normal;
+        direction: ltr;
+        vertical-align: middle;
+        -webkit-font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* <summary> is styled as a row, the browser marker would add a second one */
+    details summary::-webkit-details-marker {
+        display: none;
+    }
+
+    details summary {
+        list-style: none;
+    }
+
+    [lang='bn'],
+    .kachei-bangla {
+        font-family: var(--font-bangla);
+        line-height: 1.9;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}

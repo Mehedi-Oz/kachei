@@ -1,0 +1,34 @@
+@props([
+    'title' => null,
+    'description' => null,
+    'body' => '',
+    'page' => '',
+])
+
+@php
+    $appName = config('app.name', 'Kachei');
+@endphp
+
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <x-brand.head theme-color="#173a30" />
+    <title>{{ $title ? $title . ' — ' . $appName : $appName }}</title>
+
+    @if ($description)
+        <meta name="description" content="{{ $description }}">
+    @endif
+
+    {{-- Client & Vendor pages load only their own stylesheet. --}}
+    @stack('head')
+    @vite(['resources/css/client-vendor/app.css', 'resources/js/app.js'])
+</head>
+<body class="{{ $body }}" data-page="{{ $page }}">
+    {{ $slot }}
+
+    @stack('scripts')
+</body>
+</html>

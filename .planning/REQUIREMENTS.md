@@ -82,18 +82,18 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 - [ ] **BOOK-12**: Booking reminders are queued and sent before the appointment, and skip cancelled bookings
 - [ ] **BOOK-13**: Both parties see a booking timeline of status changes with who changed it and when
 
-### Payments (Phase 6)
+### Payments (Phase 6) — payment flow provisional, to be discussed during the build
 
 - [ ] **PAY-01**: Customer can pay for a booking through the SSLCommerz sandbox and returns to a verified success or failure page
 - [ ] **PAY-02**: Gateway callbacks are validated server-side; an unverified callback can never mark a booking paid
-- [ ] **PAY-03**: A booking can be paid in full or as a percentage deposit with the balance due on completion
-- [ ] **PAY-04**: Funds are held in escrow and released to the vendor only when the booking is completed
+- [ ] **PAY-03**: A booking is paid in full after the vendor accepts it (same rule for every pricing model — fixed, hourly, and quote), before the vendor is notified to start work
+- [ ] **PAY-04**: The vendor's share is sent only after the job is validated as done, with platform commission deducted by admin
 - [ ] **PAY-05**: Platform commission is computed per payment from configuration and stored on the payment record
 - [ ] **PAY-06**: A payment failure or gateway timeout leaves the booking unpaid and shows a retry path with no duplicate charge
 - [ ] **PAY-07**: Each successful payment produces a downloadable PDF invoice/receipt with a unique number
 - [ ] **PAY-08**: Admin can refund a payment in full or in part, and the refund is recorded against the original payment
 - [ ] **PAY-09**: A cancelled booking that qualifies under policy triggers a refund without manual admin action
-- [ ] **PAY-10**: Vendor can see a payout ledger of released earnings net of commission and fees
+- [ ] **PAY-10**: Vendor can see a payout ledger of settled earnings net of commission and fees
 - [ ] **PAY-11**: Admin can mark a payout period as paid and the ledger records it
 - [ ] **PAY-12**: All payment state changes are written to the audit log
 
@@ -132,7 +132,7 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 - [ ] **ADMN-08**: Admin can resolve a dispute with a resolution note and an optional refund
 - [ ] **ADMN-09**: Support agents can handle disputes and read bookings but cannot change verification, roles, or settings
 - [ ] **ADMN-10**: Every privileged admin action is written to an append-only audit log visible to admins
-- [ ] **ADMN-11**: Admin can view and edit platform settings (commission rate, cancellation window, deposit percentage, reminder lead time)
+- [ ] **ADMN-11**: Admin can view and edit platform settings (commission rate, cancellation window, reminder lead time)
 - [ ] **TRST-01**: Customer or vendor can raise a dispute or report another user from a booking
 - [ ] **TRST-02**: A customer who repeatedly no-shows or cancels late is flagged for admin review
 - [ ] **TRST-03**: Public reviews and messages are rate-limited per user and per IP
