@@ -13,24 +13,53 @@
    These override the shared Sand & Sage tokens only on the landing page. */
 
 body[data-page='landing'] {
-    --nav-h: 64px;
+    --nav-h: 88px;
 
-    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-headline: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-title: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-label: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
-    --font-bangla: 'Hind Siliguri', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-bangla: 'Hind Siliguri', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Unified Landing Palette — Alabaster Canvas, White Surface, Sage-Tint, Deep Emerald Teal, Warm Amber */
+    --color-canvas: #FAF9F6;
+    --color-bg: #F6F8F7;
+    --color-warm: #F2F6F5;
+    --color-on-warm: #0F172A;
+    --color-soft: #F2F6F5;
+    --color-on-soft: #0F172A;
+    --color-border: #E2E8E6;
+    --color-border-warm: #D5E1DE;
+    --color-border-input: #94A3B8;
+    --color-ink: #0F172A;
+    --color-body: #475569;
 
     /* Colliding shared palette tokens */
     --color-surface: #FFFFFF;
     --color-on-surface: #0F172A;
     --color-primary: #0F766E;
     --color-on-primary: #FFFFFF;
+    --color-primary-hover: #0D645D;
+    --color-primary-dark: #0B3B36;
+    --color-on-primary-dark: #FFFFFF;
+    --color-focus: #0D9488;
+    --color-mint-50: #F0FDFA;
+    --color-on-mint-50: #0F766E;
+    --color-mint-100: #CCFBF1;
+    --color-on-mint-100: #0F172A;
+    --color-mint-200: #99F6E4;
     --color-muted: #64748B;
     --color-success: #15803D;
     --color-on-success: #FFFFFF;
+
+    /* Warm Amber Accent */
+    --color-saffron: #F59E0B;
+    --color-on-saffron: #1C1917;
+    --color-saffron-hover: #FBBF24;
+    --color-saffron-active: #D97706;
+    --color-saffron-tint: #FEF3C7;
 
     /* Restore Tailwind's default spacing after the shared scale override */
     --spacing-5: 20px;
@@ -104,12 +133,6 @@ body[data-page='landing'] {
     --transition-duration-surface-enter: 300ms;
 }
 
-@media (max-width: 767px) {
-    body[data-page='landing'] {
-        --nav-h: 56px;
-    }
-}
-
 /* ------------------------------------------------ fluid desktop scale
    The landing design targets a ~1600px-wide desktop (1360px container).
    On 1280x720, 1366x768, 1440x900 and 1536x864 laptops the desktop layout
@@ -121,8 +144,8 @@ body[data-page='landing'] {
 
 @media (min-width: 1024px) {
     body[data-page='landing'] {
-        --nav-h: clamp(56px, 4vw, 64px);
-        --spacing-nav-h: clamp(56px, 4vw, 64px);
+        --nav-h: 96px;
+        --spacing-nav-h: 96px;
 
         --spacing-panel-gutter: clamp(14px, 1vw, 16px);
         --spacing-panel-pad: clamp(40px, 4vw, 64px);
@@ -188,16 +211,7 @@ body[data-page='landing'] {
     }
 
     body[data-page='landing'] .hero-panel {
-        padding: clamp(40px, 4vw, 64px) clamp(22px, 2vw, 32px) clamp(22px, 2vw, 32px);
-    }
-
-    body[data-page='landing'] .hero-photo-grid {
-        grid-auto-rows: clamp(150px, 12.5vw, 200px);
-        gap: clamp(10px, 0.75vw, 12px);
-    }
-
-    body[data-page='landing'] .hero-photo-grid > * {
-        min-height: 0;
+        padding: clamp(48px, 4.5vw, 72px) clamp(24px, 2.5vw, 40px) clamp(36px, 3.5vw, 52px);
     }
 
     body[data-page='landing'] .pros-grid {
@@ -222,33 +236,67 @@ html:has(body[data-page='landing']) {
 }
 
 body[data-page='landing'] section[id] {
-    scroll-margin-top: calc(var(--nav-h) + 16px);
+    scroll-margin-top: var(--nav-h);
 }
 
 /* ------------------------------------------------------------- panels */
 
 .hero-gradient {
-    background: linear-gradient(135deg, #0F766E 0%, #115E59 55%, #134E4A 100%);
+    background-color: #0B3B36;
+    background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(20, 184, 166, 0.24), transparent 70%),
+        radial-gradient(circle at 85% 90%, rgba(245, 158, 11, 0.08), transparent 45%),
+        linear-gradient(155deg, #0D4A43 0%, #0B3B36 55%, #072A27 100%);
 }
 
-/* Sticky landing header. It overlays the canvas, so it carries the same warm
-   tone rather than pure white, and blurs whatever scrolls beneath it instead
-   of cutting it off with a hard edge. */
-body[data-page='landing'] .landing-header {
-    background-color: #F6EEE5;
+.hero-grid-pattern {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, black 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 75% 75% at 50% 45%, black 30%, transparent 100%);
 }
 
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    body[data-page='landing'] .landing-header {
-        background-color: rgb(246 238 229 / 0.82);
-        -webkit-backdrop-filter: blur(12px) saturate(140%);
-        backdrop-filter: blur(12px) saturate(140%);
-    }
+.cta-architectural {
+    background-color: #0B3B36;
+    background-image:
+        radial-gradient(ellipse 70% 80% at 50% 0%, rgba(15, 118, 110, 0.42), transparent 70%),
+        linear-gradient(160deg, #0D4A43 0%, #0B3B36 60%, #072A27 100%);
+}
+
+/* Floating landing header. Content scrolls beneath the detached bar, so the
+   bar carries its own translucent emerald surface and a soft shadow. */
+body[data-page='landing'] .landing-navbar {
+    background-color: rgb(11 59 54 / 0.94);
+    background-image: linear-gradient(
+        180deg,
+        rgb(18 79 72 / 0.94) 0%,
+        rgb(11 59 54 / 0.96) 58%,
+        rgb(9 51 47 / 0.97) 100%
+    );
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow:
+        0 14px 34px rgb(7 42 39 / 0.18),
+        inset 0 1px 0 rgb(255 255 255 / 0.08);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+}
+
+body[data-page='landing'] .landing-mobile-menu {
+    background-color: rgb(11 59 54 / 0.98);
+    background-image: linear-gradient(180deg, rgb(16 73 67 / 0.98) 0%, rgb(9 51 47 / 0.99) 100%);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow:
+        0 24px 48px rgb(7 42 39 / 0.32),
+        inset 0 1px 0 rgb(255 255 255 / 0.06);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
 }
 
 .help-warm-glow {
-    background-color: #FAF7F2;
-    background-image: radial-gradient(circle at 85% 8%, #FEF3C7 0%, rgba(254, 243, 199, 0) 55%);
+    background-color: #0B3B36;
+    background-image:
+        radial-gradient(circle at 90% 10%, rgba(20, 184, 166, 0.25) 0%, transparent 55%),
+        linear-gradient(160deg, #0D4A43 0%, #0B3B36 100%);
 }
 
 /* Budget slider: 6px track filled teal to --range-pct (set by app.js),
@@ -322,6 +370,10 @@ html[lang='bn'] body[data-page='landing'] .font-body {
     line-height: 1.65;
 }
 
+html[lang='bn'] body[data-page='landing'] :is(.font-label, button, a) {
+    line-height: 1.25;
+}
+
 /* -------------------------------------------------------------- motion */
 
 @keyframes heroFadeUp {
@@ -336,8 +388,56 @@ html[lang='bn'] body[data-page='landing'] .font-body {
     }
 }
 
+@keyframes popoverEnter {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.99);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes faqReveal {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .hero-animate {
     animation: heroFadeUp 300ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+body[data-page='landing'] #service-suggestions:not([hidden]),
+body[data-page='landing'] #mobile-menu:not([hidden]) {
+    animation: popoverEnter 180ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+body[data-page='landing'] .faq-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+        grid-template-rows 260ms cubic-bezier(0.2, 0, 0, 1),
+        opacity 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+body[data-page='landing'] .faq-item[data-open='true'] .faq-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+body[data-page='landing'] .faq-item[data-open='true'] .faq-icon-v {
+    transform: rotate(90deg) scaleY(0);
+    opacity: 0;
 }
 
 /* How it works: threads tie each card to the spine.

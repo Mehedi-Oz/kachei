@@ -34,7 +34,10 @@
             "t2": "100% NID-checked pros",
             "faqQ": "Is there a fee to sign up?",
             "faqA": "No — browsing and booking is free for customers.",
-            "mobTitle": "Why join as a customer?"
+            "mobTitle": "Why join as a customer?",
+            "headlineHtml": "Good help. <em class=\"italic text-primary\">Close to home.</em>",
+            "quote": "\"Our AC was fixed same afternoon, no surprises on price.\"",
+            "author": "Nusrat · Dhanmondi"
         },
         "pane_vendor": {
             "photo": "/assets/client-vendor/images/stitch/signin_1.png",
@@ -47,8 +50,21 @@
             "t2": "Direct BDT payouts",
             "faqQ": "How long does verification take?",
             "faqA": "Usually within 24–48 hours once you upload your NID.",
-            "mobTitle": "Why join as a vendor?"
-        }
+            "mobTitle": "Why join as a vendor?",
+            "headlineHtml": "Steady local work, <em class=\"italic text-primary\">direct to your phone.</em>",
+            "quote": "\"Kachei keeps my weekly schedule full without middleman cuts.\"",
+            "author": "Kamrul · Mirpur"
+        },
+        "signin_title": "Welcome back",
+        "signin_sub_customer": "Sign in to book verified local services in Dhaka.",
+        "signin_sub_vendor": "Sign in to manage your bookings, profile, and payouts.",
+        "link_forgot": "Forgot password?",
+        "err_signin": "That email/phone or password doesn't match.",
+        "label_remember": "Keep me signed in on this device",
+        "btn_signin_customer": "Sign in as customer",
+        "btn_signin_vendor": "Sign in as vendor",
+        "new_to_kachei": "New to Kachei?",
+        "link_create_account": "Create an account"
     },
     "bn": {
         "role_customer": "আমি গ্রাহক",
@@ -85,7 +101,10 @@
             "t2": "১০০% এনআইডি যাচাইকৃত",
             "faqQ": "অ্যাকাউন্ট খুলতে কি কোনো ফি লাগে?",
             "faqA": "না — গ্রাহকদের জন্য দেখা ও বুক করা সম্পূর্ণ ফ্রি।",
-            "mobTitle": "গ্রাহক হিসেবে কেন যোগ দেবেন?"
+            "mobTitle": "গ্রাহক হিসেবে কেন যোগ দেবেন?",
+            "headlineHtml": "সঠিক সেবা। <em class=\"italic text-primary\">আপনার কাছেই।</em>",
+            "quote": "\"একই বিকেলে এসি ঠিক হয়ে গেছে, খরচে কোনো বাড়তি ঝামেলা ছিল না।\"",
+            "author": "নুসরাত · ধানমন্ডি"
         },
         "pane_vendor": {
             "photo": "/assets/client-vendor/images/stitch/signin_1.png",
@@ -98,7 +117,20 @@
             "t2": "সরাসরি টাকায় পেমেন্ট",
             "faqQ": "ভেরিফিকেশন হতে কত সময় লাগে?",
             "faqA": "এনআইডি আপলোড করার পর সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে।",
-            "mobTitle": "ভেন্ডর হিসেবে কেন যোগ দেবেন?"
-        }
+            "mobTitle": "ভেন্ডর হিসেবে কেন যোগ দেবেন?",
+            "headlineHtml": "নিয়মিত স্থানীয় কাজ, <em class=\"italic text-primary\">সরাসরি আপনার ফোনে।</em>",
+            "quote": "\"কোনো দালাল ছাড়াই কাছেই-এর মাধ্যমে আমার সাপ্তাহিক কাজের চাপ ঠিক থাকে।\"",
+            "author": "কামরুল · মিরপুর"
+        },
+        "signin_title": "স্বাগতম",
+        "signin_sub_customer": "ঢাকায় যাচাইকৃত স্থানীয় সেবা বুক করতে সাইন ইন করুন।",
+        "signin_sub_vendor": "আপনার বুকিং, প্রোফাইল ও পেমেন্ট পরিচালনা করতে সাইন ইন করুন।",
+        "link_forgot": "পাসওয়ার্ড ভুলে গেছেন?",
+        "err_signin": "ইমেইল/মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।",
+        "label_remember": "এই ডিভাইসে সাইন ইন থাকুন",
+        "btn_signin_customer": "গ্রাহক হিসেবে সাইন ইন",
+        "btn_signin_vendor": "ভেন্ডর হিসেবে সাইন ইন",
+        "new_to_kachei": "কাছেই-তে নতুন?",
+        "link_create_account": "নতুন অ্যাকাউন্ট তৈরি করুন"
     }
 }

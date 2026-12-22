@@ -28,7 +28,10 @@
             "t2": "Upfront, transparent rates",
             "quote": "\"Our AC was fixed same afternoon, no surprises on price.\"",
             "author": "Nusrat · Dhanmondi",
-            "mobTitle": "Why join as a customer?"
+            "mobTitle": "Why join as a customer?",
+            "headline": "Find verified help, right nearby.",
+            "faqQ": "Is there a fee to sign up?",
+            "faqA": "No — browsing and booking is free for customers."
         },
         "pane_vendor": {
             "photo": "/assets/client-vendor/images/stitch/signin_1.png",
@@ -41,8 +44,27 @@
             "t2": "Fast BDT payouts",
             "quote": "\"Kachei keeps my weekly schedule full without middleman cuts.\"",
             "author": "Kamrul · Mirpur",
-            "mobTitle": "Why join as a vendor?"
-        }
+            "mobTitle": "Why join as a vendor?",
+            "headline": "Reach nearby households looking for your skill.",
+            "faqQ": "How long does verification take?",
+            "faqA": "Usually within 24–48 hours once you upload your NID."
+        },
+        "reg_title_customer": "Create your account",
+        "reg_sub_customer": "Quick sign-up — browse and book verified local pros in minutes.",
+        "reg_title_vendor": "Create your vendor account",
+        "reg_sub_vendor": "Set up your account first; NID and trade verification comes right after.",
+        "label_name_customer": "Full name",
+        "label_name_vendor": "Full name or business name",
+        "hint_identifier": "You can add the other later in settings.",
+        "label_category": "Primary service category",
+        "label_vendor_area": "City / area of operation",
+        "label_customer_area": "Neighbourhood in Dhaka (optional)",
+        "hint_password": "Use 8+ characters with letters and numbers.",
+        "terms_base": "I agree to Kachei's Terms & Privacy Policy.",
+        "terms_vendor": " I understand my profile and NID/trade documents will be reviewed before I appear in search results.",
+        "btn_reg_customer": "Create customer account",
+        "btn_reg_vendor": "Create vendor account",
+        "already_account": "Already have an account?"
     },
     "bn": {
         "role_customer": "আমি গ্রাহক",
@@ -73,7 +95,10 @@
             "t2": "আগেই স্পষ্ট মূল্য",
             "quote": "\"একই বিকেলে এসি ঠিক হয়ে গেছে, খরচে কোনো বাড়তি ঝামেলা ছিল না।\"",
             "author": "নুসরাত · ধানমন্ডি",
-            "mobTitle": "গ্রাহক হিসেবে কেন যোগ দেবেন?"
+            "mobTitle": "গ্রাহক হিসেবে কেন যোগ দেবেন?",
+            "headline": "কাছেই খুঁজুন যাচাইকৃত দক্ষ পেশাদার।",
+            "faqQ": "অ্যাকাউন্ট খুলতে কি কোনো ফি লাগে?",
+            "faqA": "না — গ্রাহকদের জন্য দেখা ও বুক করা সম্পূর্ণ ফ্রি।"
         },
         "pane_vendor": {
             "photo": "/assets/client-vendor/images/stitch/signin_1.png",
@@ -86,7 +111,26 @@
             "t2": "দ্রুত পেমেন্ট",
             "quote": "\"কোনো দালাল ছাড়াই কাছেই-এর মাধ্যমে আমার সাপ্তাহিক কাজের চাপ ঠিক থাকে।\"",
             "author": "কামরুল · মিরপুর",
-            "mobTitle": "ভেন্ডর হিসেবে কেন যোগ দেবেন?"
-        }
+            "mobTitle": "ভেন্ডর হিসেবে কেন যোগ দেবেন?",
+            "headline": "আপনার এলাকার গ্রাহকদের কাছে সহজে পৌঁছান।",
+            "faqQ": "ভেরিফিকেশন হতে কত সময় লাগে?",
+            "faqA": "এনআইডি আপলোড করার পর সাধারণত ২৪–৪৮ ঘণ্টার মধ্যে।"
+        },
+        "reg_title_customer": "নতুন অ্যাকাউন্ট খুলুন",
+        "reg_sub_customer": "দ্রুত সাইন-আপ — কয়েক মিনিটেই কাছের যাচাইকৃত পেশাদার খুঁজুন।",
+        "reg_title_vendor": "ভেন্ডর অ্যাকাউন্ট খুলুন",
+        "reg_sub_vendor": "প্রথমে অ্যাকাউন্ট তৈরি করুন; এরপর এনআইডি ও কাজের তথ্য যাচাই সম্পন্ন হবে।",
+        "label_name_customer": "পূর্ণ নাম",
+        "label_name_vendor": "পূর্ণ নাম বা প্রতিষ্ঠানের নাম",
+        "hint_identifier": "অন্যটি পরে অ্যাকাউন্ট সেটিংস থেকে যোগ করতে পারবেন।",
+        "label_category": "মূল সেবার ধরন",
+        "label_vendor_area": "শহর / কাজের এলাকা",
+        "label_customer_area": "ঢাকার এলাকা (ঐচ্ছিক)",
+        "hint_password": "অক্ষর ও সংখ্যা মিলিয়ে কমপক্ষে ৮ অক্ষর ব্যবহার করুন।",
+        "terms_base": "আমি কাছেই-এর শর্তাবলী ও গোপনীয়তা নীতিতে সম্মত।",
+        "terms_vendor": " আমি বুঝি যে সার্চে দেখানোর আগে আমার প্রোফাইল ও এনআইডি/ট্রেড লাইসেন্স যাচাই করা হবে।",
+        "btn_reg_customer": "গ্রাহক অ্যাকাউন্ট তৈরি করুন",
+        "btn_reg_vendor": "ভেন্ডর অ্যাকাউন্ট তৈরি করুন",
+        "already_account": "আগে থেকেই অ্যাকাউন্ট আছে?"
     }
 }

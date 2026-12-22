@@ -107,9 +107,19 @@ const translate = (page, locale) => {
 
     $$('[data-lang-btn]').forEach((btn) => {
         const active = btn.dataset.langBtn === locale;
-        btn.classList.toggle('bg-surface', active);
-        btn.classList.toggle('text-on-surface', active);
-        btn.classList.toggle('text-muted', !active);
+
+        if (page === 'landing') {
+            btn.classList.toggle('bg-white', active);
+            btn.classList.toggle('text-primary-dark', active);
+            btn.classList.toggle('shadow-sm', active);
+            btn.classList.toggle('text-white/75', !active);
+            btn.classList.toggle('hover:text-white', !active);
+        } else {
+            btn.classList.toggle('bg-surface', active);
+            btn.classList.toggle('text-on-surface', active);
+            btn.classList.toggle('text-muted', !active);
+        }
+
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
 
@@ -133,21 +143,36 @@ onReady(() => {
     let locale = readLocale();
     translate(page, locale);
 
-    $$('[data-lang-btn]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            locale = btn.dataset.langBtn;
-            writeLocale(locale);
+    const switchLocale = (nextLocale) => {
+        locale = nextLocale;
+        writeLocale(locale);
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduce) {
             translate(page, locale);
             document.dispatchEvent(new CustomEvent('kachei:language', { detail: { locale } }));
+            return;
+        }
+
+        document.body.classList.add('is-translating');
+        window.setTimeout(() => {
+            translate(page, locale);
+            document.body.classList.remove('is-translating');
+            document.dispatchEvent(new CustomEvent('kachei:language', { detail: { locale } }));
+        }, 110);
+    };
+
+    $$('[data-lang-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.langBtn && btn.dataset.langBtn !== locale) {
+                switchLocale(btn.dataset.langBtn);
+            }
         });
     });
 
     $$('[data-lang-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
-            locale = locale === 'en' ? 'bn' : 'en';
-            writeLocale(locale);
-            translate(page, locale);
-            document.dispatchEvent(new CustomEvent('kachei:language', { detail: { locale } }));
+            switchLocale(locale === 'en' ? 'bn' : 'en');
         });
     });
 });
@@ -516,77 +541,6 @@ onReady(() => {
             );
         });
     }
-
-    /* Filters panel */
-    const filtersButton = $('#filters-toggle-btn');
-    const filtersPanel = $('#hero-filters-panel');
-
-    if (filtersButton && filtersPanel) {
-        filtersButton.addEventListener('click', () => {
-            const open = filtersPanel.hasAttribute('hidden');
-            filtersPanel.toggleAttribute('hidden', !open);
-            filtersButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-    }
-
-    /* Filter chips */
-    $$('[data-filter-group]').forEach((chip) => {
-        chip.addEventListener('click', () => {
-            const group = chip.dataset.filterGroup;
-            if (!group) {
-                return;
-            }
-
-            $$(`[data-filter-group="${group}"]`).forEach((sibling) => {
-                const active = sibling === chip;
-                sibling.setAttribute('aria-pressed', active ? 'true' : 'false');
-                sibling.classList.toggle('bg-primary', active);
-                sibling.classList.toggle('text-on-primary', active);
-                sibling.classList.toggle('bg-surface', !active);
-                sibling.classList.toggle('border', !active);
-                sibling.classList.toggle('border-border-input', !active);
-                sibling.classList.toggle('text-ink', !active);
-            });
-        });
-    });
-
-    /* Budget range + numeric bounds */
-    const budgetRange = $('#budget-range');
-    const budgetMin = $('#budget-min');
-    const budgetMax = $('#budget-max');
-    const budgetDisplay = $('#budget-display');
-
-    const clampBudget = (value) => Math.min(Math.max(value, 100), 1000);
-
-    const paintBudget = () => {
-        if (!(budgetMin instanceof HTMLInputElement) || !(budgetMax instanceof HTMLInputElement) || !budgetDisplay) {
-            return;
-        }
-
-        const min = clampBudget(Number(budgetMin.value) || 100);
-        const max = clampBudget(Number(budgetMax.value) || 600);
-        budgetDisplay.textContent = `৳${min} – ৳${max}${max >= 1000 ? '+' : ''}`;
-
-        if (budgetRange instanceof HTMLInputElement) {
-            const pct = ((max - 100) / (1000 - 100)) * 100;
-            budgetRange.style.setProperty('--range-pct', `${pct}%`);
-        }
-    };
-
-    if (budgetRange instanceof HTMLInputElement && budgetMax instanceof HTMLInputElement) {
-        budgetRange.addEventListener('input', () => {
-            budgetMax.value = budgetRange.value;
-            paintBudget();
-        });
-
-        budgetMax.addEventListener('input', () => {
-            budgetRange.value = budgetMax.value;
-            paintBudget();
-        });
-    }
-
-    budgetMin?.addEventListener('input', paintBudget);
-    paintBudget();
 });
 
 /* --------------------------------------------- landing: how it works tabs */
@@ -597,9 +551,9 @@ onReady(() => {
     }
 
     const tabs = $$('[data-hiw-tab]');
-    const customers = $('#hiw-customers');
-    const professionals = $('#hiw-professionals');
-    const container = $('#hiw-flow-container');
+    const customers = $('#hiw-modern-customers');
+    const professionals = $('#hiw-modern-professionals');
+    const container = $('#hiw-modern-container');
 
     if (!tabs.length || !customers || !professionals) {
         return;
@@ -613,162 +567,6 @@ onReady(() => {
         });
     };
 
-    const drawFlow = () => {
-        if (!container) {
-            return;
-        }
-
-        $$('.flow-trunk-line, .flow-branch, .flow-step-card', container).forEach((el) => {
-            el.classList.add('is-drawn');
-        });
-    };
-
-    const canAnimate = container && !reducedMotion() && 'IntersectionObserver' in window;
-    let measureJoins = () => {};
-
-    if (canAnimate) {
-        container.classList.add('flow-enabled');
-
-        /* Cord shapes as drawn in the markup. The string end of each cord is
-           nudged onto the trunk's real curve when we align; the card end never
-           moves, so a cord always reads as hanging from the string. */
-        const shapes = {
-            'flow-cord-tr': {
-                spine: { x: 274, y: 56 },
-                card: { x: 0, y: 0 },
-                controls: [{ x: 271, y: 18 }, { x: 3, y: 40 }],
-            },
-            'flow-cord-tl': {
-                spine: { x: 0, y: 56 },
-                card: { x: 274, y: 0 },
-                controls: [{ x: 3, y: 18 }, { x: 271, y: 40 }],
-            },
-            'flow-cord-m': {
-                spine: { x: 0, y: 4 },
-                card: { x: 274, y: 0 },
-                controls: [{ x: 150, y: 4 }, { x: 274, y: 30 }],
-            },
-        };
-
-        const trunks = $$('.flow-trunk-line', container);
-        const cordItems = $$('.flow-branch', container)
-            .map((svg) => {
-                const shapeKey = Object.keys(shapes).find((name) => svg.classList.contains(name));
-
-                if (!shapeKey) {
-                    return null;
-                }
-
-                return {
-                    svg,
-                    shape: shapes[shapeKey],
-                    base: $('.flow-branch-base', svg),
-                    flow: $('.flow-branch-flow', svg),
-                };
-            })
-            .filter(Boolean);
-
-        const cordPath = (item, dx) => {
-            const { spine, card, controls } = item.shape;
-
-            return [
-                `M${(spine.x + dx).toFixed(2)} ${spine.y}`,
-                `C${(controls[0].x + dx).toFixed(2)} ${controls[0].y}`,
-                `${controls[1].x} ${controls[1].y}`,
-                `${card.x} ${card.y}`,
-            ].join(' ');
-        };
-
-        /* Where the trunk actually sits at a given height, in trunk viewBox
-           units, so a cord meets the thread wherever its curve has wandered. */
-        const trunkXAt = (trunk, v) => {
-            const path = $('.flow-trunk-base', trunk);
-
-            if (!path) {
-                return 12;
-            }
-
-            const total = path.getTotalLength();
-            let bestX = 12;
-            let bestDelta = Infinity;
-
-            for (let i = 0; i <= 120; i += 1) {
-                const point = path.getPointAtLength(total * (i / 120));
-                const delta = Math.abs(point.y - v);
-
-                if (delta < bestDelta) {
-                    bestDelta = delta;
-                    bestX = point.x;
-                }
-            }
-
-            return bestX;
-        };
-
-        measureJoins = () => {
-            const activeTrunk = trunks.find((trunk) => trunk.getBoundingClientRect().height > 0);
-
-            if (!activeTrunk) {
-                return;
-            }
-
-            const trunkRect = activeTrunk.getBoundingClientRect();
-            const trunkScaleX = trunkRect.width / 24;
-
-            cordItems.forEach((item) => {
-                const rect = item.svg.getBoundingClientRect();
-
-                if (!rect.width || !rect.height) {
-                    return;
-                }
-
-                const ctm = item.svg.getScreenCTM();
-
-                if (!ctm || !ctm.a || !ctm.d) {
-                    return;
-                }
-
-                const screenY = ctm.d * item.shape.spine.y + ctm.f;
-                const v = Math.min(1000, Math.max(0, ((screenY - trunkRect.top) / trunkRect.height) * 1000));
-                const dx = (trunkXAt(activeTrunk, v) - 12) * (trunkScaleX / ctm.a);
-                const d = cordPath(item, dx);
-
-                item.base?.setAttribute('d', d);
-                item.flow?.setAttribute('d', d);
-                item.svg.style.setProperty('--flow-at', (v / 1000).toFixed(4));
-            });
-        };
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (!entry.isIntersecting) {
-                        return;
-                    }
-
-                    drawFlow();
-                    measureJoins();
-                    observer.disconnect();
-                });
-            },
-            { rootMargin: '0px 0px -10% 0px', threshold: 0.15 },
-        );
-
-        observer.observe(container);
-
-        window.addEventListener('resize', measureJoins);
-
-        if ('ResizeObserver' in window) {
-            new ResizeObserver(measureJoins).observe(container);
-        }
-
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(measureJoins);
-        }
-
-        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', measureJoins);
-    }
-
     tabs.forEach((tab) => {
         tab.addEventListener('click', () => {
             const audience = tab.dataset.hiwTab;
@@ -778,19 +576,15 @@ onReady(() => {
                 candidate.setAttribute('aria-selected', active ? 'true' : 'false');
                 candidate.classList.toggle('bg-primary', active);
                 candidate.classList.toggle('text-on-primary', active);
-                candidate.classList.toggle('bg-surface', !active);
-                candidate.classList.toggle('border', !active);
-                candidate.classList.toggle('border-border-input', !active);
-                candidate.classList.toggle('text-ink', !active);
+                candidate.classList.toggle('shadow-sm', active);
+                candidate.classList.toggle('bg-transparent', !active);
+                candidate.classList.toggle('text-body', !active);
             });
 
             const apply = () => {
                 customers.toggleAttribute('hidden', audience !== 'customers');
                 professionals.toggleAttribute('hidden', audience !== 'professionals');
                 paintPayoff(audience);
-                drawFlow();
-                measureJoins();
-
                 if (container) {
                     container.style.opacity = '1';
                 }
@@ -801,6 +595,37 @@ onReady(() => {
                 window.setTimeout(apply, 150);
             } else {
                 apply();
+            }
+        });
+    });
+});
+
+/* ------------------------------------------------ landing: FAQ accordion */
+
+onReady(() => {
+    const accordion = $('[data-faq-accordion]');
+    if (!accordion) {
+        return;
+    }
+
+    const items = $$('[data-faq-item]', accordion);
+    items.forEach((item) => {
+        const trigger = $('[data-faq-trigger]', item);
+        if (!trigger) {
+            return;
+        }
+
+        trigger.addEventListener('click', () => {
+            const isOpen = item.dataset.open === 'true';
+
+            items.forEach((other) => {
+                other.dataset.open = 'false';
+                $('[data-faq-trigger]', other)?.setAttribute('aria-expanded', 'false');
+            });
+
+            if (!isOpen) {
+                item.dataset.open = 'true';
+                trigger.setAttribute('aria-expanded', 'true');
             }
         });
     });
@@ -823,12 +648,20 @@ onReady(() => {
     }
 
     const setActive = (id) => {
+        const activeClasses = ['bg-white', 'text-primary-dark', 'shadow-sm'];
+        const idleClasses = ['text-white/75', 'hover:bg-white/10', 'hover:text-white'];
+
         links.forEach((link) => {
             const active = link.dataset.navLink === id;
-            link.classList.toggle('border-primary', active);
-            link.classList.toggle('text-primary', active);
-            link.classList.toggle('border-transparent', !active);
-            link.classList.toggle('text-body', !active);
+
+            activeClasses.forEach((name) => link.classList.toggle(name, active));
+            idleClasses.forEach((name) => link.classList.toggle(name, !active));
+
+            if (active) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
         });
     };
 
@@ -856,13 +689,32 @@ onReady(() => {
         return;
     }
 
+    const openIcon = $('[data-menu-icon="open"]', button);
+    const closeIcon = $('[data-menu-icon="close"]', button);
+
+    const paintLabel = (open) => {
+        const words = dict(pageKey(), readLocale());
+        const fallback = open ? 'Close menu' : 'Open menu';
+
+        button.setAttribute('aria-label', words[open ? 'menu_close' : 'menu_open'] || fallback);
+        openIcon?.classList.toggle('hidden', open);
+        closeIcon?.classList.toggle('hidden', !open);
+    };
+
     const setOpen = (open) => {
         menu.toggleAttribute('hidden', !open);
         button.setAttribute('aria-expanded', open ? 'true' : 'false');
+        paintLabel(open);
     };
+
+    paintLabel(false);
 
     button.addEventListener('click', () => {
         setOpen(menu.hasAttribute('hidden'));
+    });
+
+    document.addEventListener('kachei:language', () => {
+        paintLabel(!menu.hasAttribute('hidden'));
     });
 
     $$('a', menu).forEach((link) => {
@@ -886,7 +738,7 @@ onReady(() => {
         }
     });
 
-    window.matchMedia('(min-width: 768px)').addEventListener('change', (event) => {
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
         if (event.matches) {
             setOpen(false);
         }
@@ -904,6 +756,7 @@ onReady(() => {
     }
 
     const page = pageKey();
+    const shell = $('[data-auth-shell]');
     const roleUrl = (role) => {
         const base = window.location.pathname.replace(/#.*$/, '');
         return `${base}?role=${encodeURIComponent(role)}`;
@@ -929,6 +782,17 @@ onReady(() => {
         $$('[data-role-link]').forEach((link) => {
             link.href = roleUrl(role);
         });
+
+        if (shell) {
+            $$('[data-auth-mode-tab], [data-auth-mode-link]').forEach((link) => {
+                const mode = link.dataset.authModeTab ?? link.dataset.authModeLink;
+                const base = mode === 'register' ? shell.dataset.authRegisterUrl : shell.dataset.authLoginUrl;
+
+                if (base) {
+                    link.href = role === 'vendor' ? `${base}?role=vendor` : base;
+                }
+            });
+        }
 
         document.documentElement.dataset.role = role;
         translate(page, readLocale());

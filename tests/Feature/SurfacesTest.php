@@ -10,31 +10,43 @@ it('renders the public landing page', function () {
         ->assertSee('Book a trusted professional near you');
 });
 
-it('serves landing photos as responsive webp', function () {
+it('renders the landing page without editorial photos', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
+    preg_match_all('/<img\b[^>]*>/i', $html, $images);
+
     expect($html)
-        ->toContain('hero-handshake-480.webp')
-        ->toContain('hero-handshake-896.webp')
-        ->toContain('hero-electrician-896.webp')
-        ->toContain('hero-plumber-960.webp')
-        ->toContain('hero-cleaner-960.webp')
-        ->not->toContain('images/landing/hero-electrician.png')
-        ->not->toContain('images/landing/service-painting.png')
-        ->not->toContain('images/landing/service-handyman.png')
-        ->and(substr_count($html, '<img '))->toBe(4);
+        ->not->toContain('webp')
+        ->not->toContain('images/landing/')
+        ->and($images[0])->toHaveCount(2);
+
+    foreach ($images[0] as $image) {
+        expect($image)->toContain('/brand/logo/');
+    }
 });
 
-it('lists the bookable services as icon cards', function () {
+it('lists the featured services with a see all services card', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    foreach (['cleaning', 'electrician', 'plumber', 'ac-repair', 'tutor', 'mechanic', 'painting', 'handyman'] as $service) {
-        expect($html)->toContain('href="/search?service='.$service.'"');
+    preg_match('/<section id="services".*?<\/section>/s', $html, $servicesSection);
+
+    expect($servicesSection)->not->toBeEmpty();
+
+    $section = $servicesSection[0];
+
+    foreach (['cleaning', 'electrician', 'plumber'] as $service) {
+        expect($section)->toContain('href="/search?service='.$service.'"');
     }
 
-    expect($html)
-        ->toContain('data-i18n="service_tutoring"')
-        ->toContain('data-i18n="service_handyman"');
+    foreach (['ac-repair', 'tutor', 'mechanic', 'painting', 'handyman'] as $service) {
+        expect($section)->not->toContain('href="/search?service='.$service.'"');
+    }
+
+    expect($section)
+        ->toContain('data-i18n="services_view_all"')
+        ->toMatch('/<h3[^>]*data-i18n="services_view_all"[^>]*>See all services<\/h3>/')
+        ->toContain('href="/search"')
+        ->and(substr_count($section, '<li class="flex">'))->toBe(4);
 });
 
 it('renders the public sign in page', function () {
