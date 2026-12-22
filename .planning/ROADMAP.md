@@ -11,6 +11,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 - Integer phases (1, 2, 3): Planned milestone work
 - Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
+- [x] **Phase 00.1: Landing Page Color Theme (INSERTED)** - Align the landing page canvas, header, slider, SVG accents, cards, payoff dot, and theme-color with the final palette (completed 2026-12-22)
 - [ ] **Phase 1: Foundation, Auth & Roles** - Blade app shell, `account_type` identity, staff-only Spatie RBAC, forced staff 2FA, `CheckAccountStatus`, `DomainGuard`, OTP, addresses
 - [ ] **Phase 2: Vendor Profiles & Verification** - Onboarding wizard, private documents with read-access audit trail, admin review, orthogonal vendor suspension, verified badge
 - [ ] **Phase 3: Service Catalog** - Category tree, vendor services, pricing models, add-ons
@@ -23,6 +24,19 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 - [ ] **Phase 10: Localization & Vendor Analytics** - Bangla/English, vendor dashboards, CSV/PDF exports
 
 ## Phase Details
+
+### Phase 00.1: Landing Page Color Theme (INSERTED)
+
+**Goal**: Every surface on the public landing page matches the 60-30-10 palette in `docs/kachei_landing_page_final.md`.
+**Depends on**: Nothing (inserted pre-foundation)
+**Requirements**: None
+**Success Criteria** (what must be TRUE):
+
+  1. Canvas is `#F6EEE5` and the off-palette values `#FAF9F6`, `#5EEAD4`, `#2DD4BF`, and `#173a30` no longer appear on the landing page
+  2. Header, How it works, Footer, cards, SVG accents, payoff dot, and budget slider use only the documented palette
+  3. `npm run build` succeeds cleanly and `php artisan test --compact` passes
+
+**Plans**: 1 plan (`00.1-01-PLAN.md`)
 
 ### Phase 1: Foundation, Auth & Roles
 
@@ -38,7 +52,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   5. Phone verification rejects expired, wrong, and reused OTPs
   6. `php artisan db:seed` provisions usable demo `marketplace` (client + vendor) and `staff` (`admin` + `support`) accounts with `php artisan permission:cache-reset` executed; marketplace demo data arrives as later phases add the required tables
 
-**Plans**: 1 plan (`01-01-PLAN.md`)
+**Plans**: 8 step-by-step plans (`01-01-PLAN.md` through `01-08-PLAN.md`)
 
 ### Phase 2: Vendor Profiles & Verification
 
@@ -53,7 +67,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. Approved vendors show a verified badge on their public profile
   5. Unverified or operationally suspended (`operational_status = suspended`) vendors cannot accept bookings; suspending a vendor does not overwrite `verification_status` or affect client capabilities
 
-**Plans**: 1 plan (`02-01-PLAN.md`)
+**Plans**: 5 step-by-step plans (`02-01-PLAN.md` through `02-05-PLAN.md`)
 
 ### Phase 3: Service Catalog
 
@@ -68,7 +82,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. Category pages list only approved vendors offering that category
   5. A vendor cannot attach a service to a category they are not verified for
 
-**Plans**: 1 plan (`03-01-PLAN.md`)
+**Plans**: 4 step-by-step plans (`03-01-PLAN.md` through `03-04-PLAN.md`)
 
 ### Phase 4: Search & Discovery
 
@@ -83,7 +97,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. A customer can save a vendor and find it again in favorites
   5. The public vendor profile shows services and portfolio; availability is added in Phase 5 and reviews/rating summary in Phase 7
 
-**Plans**: 1 plan (`04-01-PLAN.md`)
+**Plans**: 3 step-by-step plans (`04-01-PLAN.md` through `04-03-PLAN.md`)
 
 ### Phase 5: Booking System
 
@@ -100,7 +114,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   6. Public profiles show the vendor's actual availability, and search filters by a date only when a genuinely free slot exists
   7. `DomainGuard` rejects self-booking (`client_id === vendor.user_id`) on creation
 
-**Plans**: 1 plan (`05-01-PLAN.md`)
+**Plans**: 5 step-by-step plans (`05-01-PLAN.md` through `05-05-PLAN.md`)
 
 ### Phase 6: Payments
 
@@ -115,7 +129,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. After the job is validated as done, commission is deducted and the vendor's share enters the payout ledger
   5. A refund appears against the original payment and in the audit log
 
-**Plans**: 1 plan (`06-01-PLAN.md`)
+**Plans**: 5 step-by-step plans (`06-01-PLAN.md` through `06-05-PLAN.md`)
 
 ### Phase 7: Reviews, Messaging & Notifications
 
@@ -131,7 +145,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   5. A failed notification does not roll back the booking or payment
   6. Search rating filters/sorts, public profile summaries, and the home page's top-rated section use published reviews only
 
-**Plans**: 1 plan (`07-01-PLAN.md`)
+**Plans**: 4 step-by-step plans (`07-01-PLAN.md` through `07-04-PLAN.md`)
 
 ### Phase 8: Admin, Disputes & Trust & Safety
 
@@ -147,7 +161,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   5. A staff member cannot be assigned to or act on a dispute or verification where they are a party (enforced at both assignment and action time)
   6. Every privileged action — including `document_viewed` reads — is attributable in the audit log
 
-**Plans**: 1 plan (`08-01-PLAN.md`)
+**Plans**: 4 step-by-step plans (`08-01-PLAN.md` through `08-04-PLAN.md`)
 
 ### Phase 9: AI Vendor Matching
 
@@ -162,7 +176,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. The model beats the baseline on the committed held-out set, or the command fails loudly
   5. A missing model file falls back to baseline ranking without an error page
 
-**Plans**: 1 plan (`09-01-PLAN.md`)
+**Plans**: 4 step-by-step plans (`09-01-PLAN.md` through `09-04-PLAN.md`)
 
 ### Phase 10: Localization & Vendor Analytics
 
@@ -177,7 +191,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   4. A vendor dashboard shows earnings, volume, rating trend, and views for a date range
   5. CSV and PDF exports match the on-screen numbers for the same range
 
-**Plans**: 1 plan (`10-01-PLAN.md`)
+**Plans**: 4 step-by-step plans (`10-01-PLAN.md` through `10-04-PLAN.md`)
 
 ## Known v1 Limitations (explicitly accepted, not oversights)
 
@@ -186,17 +200,18 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
+Phases execute in numeric order: 00.1 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation, Auth & Roles | 0/1 | Planned | - |
-| 2. Vendor Profiles & Verification | 0/1 | Planned | - |
-| 3. Service Catalog | 0/1 | Planned | - |
-| 4. Search & Discovery | 0/1 | Planned | - |
-| 5. Booking System | 0/1 | Planned | - |
-| 6. Payments | 0/1 | Planned | - |
-| 7. Reviews, Messaging & Notifications | 0/1 | Planned | - |
-| 8. Admin, Disputes & Trust & Safety | 0/1 | Planned | - |
-| 9. AI Vendor Matching | 0/1 | Planned | - |
-| 10. Localization & Vendor Analytics | 0/1 | Planned | - |
+| 00.1. Landing Page Color Theme | 1/1 | Complete | 2026-12-22 |
+| 1. Foundation, Auth & Roles | 0/8 | Planned | - |
+| 2. Vendor Profiles & Verification | 0/5 | Planned | - |
+| 3. Service Catalog | 0/4 | Planned | - |
+| 4. Search & Discovery | 0/3 | Planned | - |
+| 5. Booking System | 0/5 | Planned | - |
+| 6. Payments | 0/5 | Planned | - |
+| 7. Reviews, Messaging & Notifications | 0/4 | Planned | - |
+| 8. Admin, Disputes & Trust & Safety | 0/4 | Planned | - |
+| 9. AI Vendor Matching | 0/4 | Planned | - |
+| 10. Localization & Vendor Analytics | 0/4 | Planned | - |

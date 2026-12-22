@@ -1,0 +1,68 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "00.1",
+      "name": "Landing Page Color Theme",
+      "status": "complete"
+    },
+    {
+      "number": "1",
+      "name": "Foundation, Auth & Roles",
+      "status": "in_progress"
+    },
+    {
+      "number": "2",
+      "name": "Vendor Profiles & Verification",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Service Catalog",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Search & Discovery",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Booking System",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Payments",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "Reviews, Messaging & Notifications",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Admin, Disputes & Trust & Safety",
+      "status": "pending"
+    },
+    {
+      "number": "9",
+      "name": "AI Vendor Matching",
+      "status": "pending"
+    },
+    {
+      "number": "10",
+      "name": "Localization & Vendor Analytics",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-execute-phase 1",
+    "label": "Execute Phase 1: Foundation, Auth & Roles",
+    "reason": "Phase 00.1 complete · Phase 1 of 11 · 9% · ready"
+  },
+  "updated_at": "2026-12-22T11:15:00.000Z"
+}

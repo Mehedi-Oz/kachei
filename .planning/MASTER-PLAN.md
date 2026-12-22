@@ -42,7 +42,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 | D5 | Category approval | Per-category vendor approval (`vendor_categories`) | Admins approve which categories each vendor is verified to serve |
 | D6 | AI training data | Synthetic seeded history + live booking outcomes | Offline NDCG@10 evaluation works immediately on seeded data and scales to real bookings |
 | D7 | Default locale | English (`en`) default with Bangla (`bn`) toggle | Persisted per user and session |
-| D8 | Invoice/report PDF engine | `barryvdh/laravel-dompdf` | Free, pure PHP, no Node/Chromium dependency |
+| D8 | Invoice/report PDF engine | `mccarlosen/laravel-mpdf` | Pure PHP with `useOTL => 0xFF` for Bangla conjunct shaping (DomPDF breaks Bengali text) |
 | D9 | Staff RBAC | `spatie/laravel-permission` (staff-only) | Strictly for `account_type = staff` (`admin`, `support`), 8–12 coarse permissions max; always run `php artisan permission:cache-reset` after seeding/mutating roles |
 | D10 | Self-dealing & Staff Isolation | Shared `App\Support\DomainGuard` | Blocks `staff` from creating `vendor_profiles`; enforces `client_id !== vendor.user_id` on bookings, reviews, chats, and disputes; blocks staff from being assigned to or acting on disputes/verifications where they are a party |
 
@@ -260,7 +260,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 3. Callback verification: signature/hash check, amount match, idempotent replay handling
 4. `SettlementService`: on validated completion, deduct commission and credit the vendor's share to the payout ledger
 5. `CommissionCalculator` reading `commission_rate` and storing the fee on the payment
-6. `InvoiceService` with a unique number series via `barryvdh/laravel-dompdf` (per D8)
+6. `InvoiceService` with a unique number series via `mccarlosen/laravel-mpdf` (per D8, `useOTL => 0xFF` for Bangla)
 7. `RefundService`: full/partial, links to the original payment, updates invoice
 8. `PayoutService`: period aggregation, adjustments for refunds, mark-paid
 9. `AuditLogger` service used by every payment transition
@@ -442,7 +442,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 5. `VendorAnalyticsService`: earnings, volume, rating trend, views by range
 6. `AggregateVendorStats` job filling `vendor_daily_stats`
 7. View recorder with self-view exclusion and guest IP hashing
-8. CSV export (`league/csv`, streamed) and PDF export (`barryvdh/laravel-dompdf`, per D8)
+8. CSV export (`league/csv`, streamed) and PDF export (`mccarlosen/laravel-mpdf`, per D8, `useOTL => 0xFF` for Bangla)
 
 **Frontend work:** pages 45, 64; language switcher, date-range picker, charts, export buttons
 

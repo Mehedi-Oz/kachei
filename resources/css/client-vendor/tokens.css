@@ -16,7 +16,7 @@
     /* Landing neutrals. The canvas is a soft warm off-white so large areas
        do not glare; pure #FFFFFF is reserved for Surface (cards, the search
        bar, inputs and chips) so those still lift off the canvas. */
-    --color-canvas: #FAF9F6;
+    --color-canvas: #F6EEE5;
     --color-bg: #F8FAFB;
     --color-warm: #FAF7F2;
     --color-on-warm: #0F172A;

@@ -3,12 +3,20 @@
 Every screen in v1, grouped by audience. Phase column = the roadmap phase that builds it.
 
 **Conventions**
-- Prefixes carry the guard: `/customer/*` (`account_type:marketplace`), `/vendor/*` (`account_type:marketplace`, controllers/policies scope to the owning `vendor_profiles` row), `/admin/*` (`role:admin`, Spatie staff-only), `/support/*` (`role:support,admin`). `account_type` is never `vendor`/`customer` — marketplace users are distinguished by owning a `vendor_profiles` row, not by a Spatie role.
-- One Blade view per route, in `resources/views/<area>/<name>.blade.php` (for example `resources/views/public/home.blade.php`, `resources/views/vendor/bookings/show.blade.php`).
-- Shared layouts in `resources/views/layouts/`: `public.blade.php`, `auth.blade.php`, `customer.blade.php`, `vendor.blade.php`, `admin.blade.php` (also extended by `/support/*` with `RoleNav` filtering).
+- **5-file route split** (wired via `withRouting(then: ...)` in `bootstrap/app.php`):
+  - `routes/web.php` — Public pages, app-owned auth (`/register`, `/register/vendor`, `/verify-phone`, `/two-factor/setup`), `/home` dispatcher, and shared cross-role routes (`POST /search/click`, `POST /reports`, `POST /locale`, `GET /media/*`, and CSRF-exempt `POST /webhooks/sslcommerz/*`).
+  - `routes/customer.php` — `prefix('customer')->name('customer.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:marketplace']`.
+  - `routes/vendor.php` — `prefix('vendor')->name('vendor.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:marketplace']` (controllers/policies scope to the owning `vendor_profiles` row).
+  - `routes/support.php` — `prefix('support')->name('support.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:staff', 'staff_2fa', 'role:support|admin']` (pipe is OR in Spatie; comma is guard separator).
+  - `routes/admin.php` — `prefix('admin')->name('admin.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:staff', 'staff_2fa', 'role:admin']`.
+- Inside prefixed route files (`customer.php`, `vendor.php`, `support.php`, `admin.php`), **never repeat the prefix or name prefix** (e.g. write `Route::get('/', ...)->name('dashboard')`, not `Route::get('/customer', ...)->name('customer.dashboard')`). Always declare static paths (`/services/create`, `/verifications/documents/{document}`) before parameterized paths (`/services/{service}`, `/verifications/{vendor}`).
+- `account_type` is never `vendor`/`customer` — marketplace users are distinguished by owning a `vendor_profiles` row, not by a Spatie role.
+- **View folders mirror the 5-file route split** under `resources/views/{public,auth,customer,vendor,support,admin,errors,layouts,components,mail,pdf}/` (lowercase `kebab-case.blade.php`, CRUD names `index`/`create`/`edit`/`show`). **No top-level `dashboard/` folder** — each area owns its own `dashboard.blade.php`.
+- **6 layouts mapped to 3 CSS bundles** (`vite.config.js`): `layouts/{public,auth,customer,vendor}.blade.php` load `resources/css/client-vendor/app.css`; `layouts/support.blade.php` loads `resources/css/support/app.css`; `layouts/admin.blade.php` loads `resources/css/admin/app.css`. All share `resources/js/app.js`.
+- **View security & data rules:** `@can(...)` / `@role(...)` in Blade are UX-only (middleware + Policies enforce access). Zero DB queries in Blade views/components; pass data from controllers (or scoped `View::composer` for global chrome like `notification-bell`). Use `__()` for all user-facing strings.
 - Reusable UI components live in `resources/views/components/*.blade.php`; pages use standard HTML `<form>` posts with `@csrf`/`@method`, server validation errors from `$errors`, and session flash messages. Minimal vanilla JavaScript is used only for progressive enhancement (dialogs, OTP countdown, slot picker, Leaflet map, optional chat refresh) — no Inertia/Vue/React/Livewire.
 - Every table has: empty state, 403 state, pending-submit indicator, and mobile card fallback.
-- **Auth route ownership:** `GET/POST /login`, `POST /logout`, `GET/POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password`, `GET /verify-email`, `GET /verify-email/{id}/{hash}` and `POST /verification-notification` are registered by **Fortify** — never declare them in `routes/web.php`. `GET/POST /register`, `GET/POST /register/vendor` and `/verify-phone` are app-owned.
+- **Auth route ownership:** `GET/POST /login`, `POST /logout`, `GET/POST /forgot-password`, `GET /reset-password/{token}`, `POST /reset-password`, `GET /verify-email`, `GET /verify-email/{id}/{hash}` and `POST /verification-notification` are registered by **Fortify** — never declare them in any route file (`web.php`, `customer.php`, `vendor.php`, `support.php`, `admin.php`). `GET/POST /register`, `GET/POST /register/vendor`, `/verify-phone`, and `/two-factor/setup` are app-owned in `routes/web.php`.
 
 ---
 
@@ -163,6 +171,215 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 `AppHeader` · `AppFooter` · `RoleNav` · `FlashMessages` · `FormField` · `TextInput` · `SelectInput` · `Textarea` · `Checkbox` · `FileUpload` · `Button` · `Modal` · `ConfirmDialog` · `Table` · `Pagination` · `EmptyState` · `Badge` (role/status/verified) · `StatCard` · `StarRating` · `RatingBreakdown` · `BookingStatusTimeline` · `MoneyDisplay` (poisha → BDT) · `DateRangePicker` · `ChartCard` · `MapPanel` · `ChatBubble` · `Avatar` · `VerifiedBadge` · `NotificationBell` · `LanguageSwitcher`
 
 These live as kebab-case Blade templates in `resources/views/components/` (`<x-app-header />`, `<x-form-field>`, `<x-money-display>`, etc.) using `@props` and attribute bags. Plain HTML/SVG/CSS is preferred; small vanilla JS enhances `<dialog>` elements, slot selection, Leaflet maps, and optional chat polling.
+
+## View directory tree (`resources/views/`)
+
+```text
+resources/views/
+├── layouts/                          # Page shells (@extends / @section)
+│   ├── public.blade.php              # client-vendor/app.css — public header + footer
+│   ├── auth.blade.php                # client-vendor/app.css — minimal centered card
+│   ├── customer.blade.php            # client-vendor/app.css — mobile bottom nav + topbar
+│   ├── vendor.blade.php              # client-vendor/app.css — persistent sidebar (lg+)
+│   ├── support.blade.php             # support/app.css — support-scoped sidebar
+│   └── admin.blade.php               # admin/app.css — admin sidebar
+│
+├── components/                       # Reusable anonymous Blade components
+│   ├── app-header.blade.php
+│   ├── app-footer.blade.php
+│   ├── role-nav.blade.php
+│   ├── flash-messages.blade.php
+│   ├── form-field.blade.php
+│   ├── text-input.blade.php
+│   ├── select-input.blade.php
+│   ├── textarea.blade.php
+│   ├── checkbox.blade.php
+│   ├── file-upload.blade.php
+│   ├── button.blade.php
+│   ├── modal.blade.php
+│   ├── confirm-dialog.blade.php
+│   ├── table.blade.php
+│   ├── pagination.blade.php
+│   ├── empty-state.blade.php
+│   ├── badge.blade.php
+│   ├── verified-badge.blade.php
+│   ├── avatar.blade.php
+│   ├── stat-card.blade.php
+│   ├── coming-soon-panel.blade.php
+│   ├── money-display.blade.php
+│   ├── date-range-picker.blade.php
+│   ├── chart-card.blade.php
+│   ├── map-panel.blade.php
+│   ├── vendor-card.blade.php
+│   ├── service-card.blade.php
+│   ├── filter-sidebar.blade.php
+│   ├── favorite-button.blade.php
+│   ├── category-tree-item.blade.php
+│   ├── addon-builder.blade.php
+│   ├── onboarding-stepper.blade.php
+│   ├── booking-status-timeline.blade.php
+│   ├── slot-picker.blade.php
+│   ├── weekly-availability-grid.blade.php
+│   ├── star-rating.blade.php
+│   ├── rating-breakdown.blade.php
+│   ├── chat-bubble.blade.php
+│   ├── notification-bell.blade.php
+│   └── language-switcher.blade.php
+│
+├── public/                           # Public marketing, discovery & legal
+│   ├── home.blade.php
+│   ├── how-it-works.blade.php
+│   ├── about.blade.php
+│   ├── contact.blade.php
+│   ├── faq.blade.php
+│   ├── terms.blade.php
+│   ├── privacy.blade.php
+│   ├── cancellation-policy.blade.php
+│   ├── search.blade.php
+│   ├── vendor-profile.blade.php
+│   └── categories/
+│       ├── index.blade.php
+│       └── show.blade.php
+│
+├── auth/                             # Fortify + app-owned auth screens
+│   ├── login.blade.php
+│   ├── register-customer.blade.php
+│   ├── register-vendor.blade.php
+│   ├── forgot-password.blade.php
+│   ├── reset-password.blade.php
+│   ├── verify-email.blade.php
+│   ├── verify-phone.blade.php
+│   ├── two-factor-setup.blade.php
+│   ├── two-factor-challenge.blade.php
+│   └── confirm-password.blade.php
+│
+├── customer/                         # Customer area (no top-level dashboard/)
+│   ├── dashboard.blade.php
+│   ├── favorites.blade.php
+│   ├── notifications.blade.php
+│   ├── bookings/
+│   │   ├── index.blade.php
+│   │   ├── show.blade.php
+│   │   ├── wizard-step-1.blade.php
+│   │   ├── wizard-step-2.blade.php
+│   │   └── reschedule.blade.php
+│   ├── payments/
+│   │   ├── checkout.blade.php
+│   │   └── return.blade.php
+│   ├── reviews/
+│   │   └── create.blade.php
+│   ├── messages/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── disputes/
+│   │   ├── index.blade.php
+│   │   ├── create.blade.php
+│   │   └── show.blade.php
+│   └── settings/
+│       ├── profile.blade.php
+│       ├── addresses.blade.php
+│       ├── security.blade.php
+│       ├── notifications.blade.php
+│       └── preferences.blade.php
+│
+├── vendor/                           # Vendor area
+│   ├── dashboard.blade.php
+│   ├── verification.blade.php
+│   ├── availability.blade.php
+│   ├── portfolio.blade.php
+│   ├── payouts.blade.php
+│   ├── earnings.blade.php
+│   ├── preview.blade.php
+│   ├── onboarding/
+│   │   ├── business.blade.php
+│   │   ├── area.blade.php
+│   │   ├── documents.blade.php
+│   │   ├── services.blade.php
+│   │   ├── availability.blade.php
+│   │   └── review.blade.php
+│   ├── bookings/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── services/
+│   │   ├── index.blade.php
+│   │   ├── create.blade.php
+│   │   └── edit.blade.php
+│   ├── reviews/
+│   │   └── index.blade.php
+│   ├── messages/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── disputes/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   └── settings/
+│       ├── profile.blade.php
+│       ├── documents.blade.php
+│       └── notifications.blade.php
+│
+├── support/                          # Support area
+│   ├── dashboard.blade.php
+│   ├── disputes/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── bookings/
+│   │   └── index.blade.php
+│   └── users/
+│       └── index.blade.php
+│
+├── admin/                            # Admin area
+│   ├── dashboard.blade.php
+│   ├── analytics.blade.php
+│   ├── payouts.blade.php
+│   ├── ai-matching.blade.php
+│   ├── verifications/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── vendors/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── users/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── categories/
+│   │   └── index.blade.php
+│   ├── services/
+│   │   └── index.blade.php
+│   ├── bookings/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── payments/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── reviews/
+│   │   └── index.blade.php
+│   ├── disputes/
+│   │   ├── index.blade.php
+│   │   └── show.blade.php
+│   ├── reports/
+│   │   └── index.blade.php
+│   ├── audit-log/
+│   │   └── index.blade.php
+│   └── settings/
+│       └── index.blade.php
+│
+├── errors/                           # System error pages
+│   ├── 403.blade.php
+│   ├── 404.blade.php
+│   ├── 419.blade.php
+│   ├── 500.blade.php
+│   └── 503.blade.php
+│
+├── mail/                             # Email templates (Phase 7)
+│   ├── booking-confirmed.blade.php
+│   ├── booking-reminder.blade.php
+│   ├── payment-receipt.blade.php
+│   └── review-request.blade.php
+│
+└── pdf/                              # mPDF templates w/ Bangla OTL (Phases 6 & 10)
+    ├── invoice.blade.php
+    └── vendor-earnings.blade.php
+```
 
 ## Layout rules
 

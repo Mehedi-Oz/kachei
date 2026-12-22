@@ -7,6 +7,7 @@
 
 @php
     $appName = config('app.name', 'Kachei');
+    $themeColor = $page === 'landing' ? '#0F766E' : '#173a30';
 @endphp
 
 <!DOCTYPE html>
@@ -15,7 +16,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <x-brand.head theme-color="#173a30" />
+    <x-brand.head :theme-color="$themeColor" />
     <title>{{ $title ? $title . ' — ' . $appName : $appName }}</title>
 
     @if ($description)

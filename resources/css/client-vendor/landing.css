@@ -235,12 +235,12 @@ body[data-page='landing'] section[id] {
    tone rather than pure white, and blurs whatever scrolls beneath it instead
    of cutting it off with a hard edge. */
 body[data-page='landing'] .landing-header {
-    background-color: #FAF9F6;
+    background-color: #F6EEE5;
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     body[data-page='landing'] .landing-header {
-        background-color: rgb(250 249 246 / 0.82);
+        background-color: rgb(246 238 229 / 0.82);
         -webkit-backdrop-filter: blur(12px) saturate(140%);
         backdrop-filter: blur(12px) saturate(140%);
     }
@@ -249,6 +249,67 @@ body[data-page='landing'] .landing-header {
 .help-warm-glow {
     background-color: #FAF7F2;
     background-image: radial-gradient(circle at 85% 8%, #FEF3C7 0%, rgba(254, 243, 199, 0) 55%);
+}
+
+/* Budget slider: 6px track filled teal to --range-pct (set by app.js),
+   unfilled track #CBD5E1, white 20px thumb with a 3px teal border. */
+#budget-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+}
+
+#budget-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to right,
+        #0F766E 0%,
+        #0F766E var(--range-pct, 55.5%),
+        #CBD5E1 var(--range-pct, 55.5%),
+        #CBD5E1 100%
+    );
+}
+
+#budget-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -7px;
+    border: 3px solid #0F766E;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    cursor: pointer;
+}
+
+#budget-range::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(
+        to right,
+        #0F766E 0%,
+        #0F766E var(--range-pct, 55.5%),
+        #CBD5E1 var(--range-pct, 55.5%),
+        #CBD5E1 100%
+    );
+}
+
+#budget-range::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #0F766E;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    cursor: pointer;
+}
+
+#budget-range:focus-visible {
+    outline: 2px solid #0D9488;
+    outline-offset: 2px;
 }
 
 /* -------------------------------------------------------------- bangla */
@@ -279,43 +340,140 @@ html[lang='bn'] body[data-page='landing'] .font-body {
     animation: heroFadeUp 300ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* How it works draw-in. Everything stays visible without JS or with
-   reduced motion; app.js adds .flow-enabled only when it will animate. */
-.flow-enabled .flow-trunk-line {
-    transform: scaleY(0);
-    transform-origin: top center;
-    transition: transform 600ms cubic-bezier(0.2, 0, 0, 1);
-}
-
-.flow-enabled .flow-trunk-line.is-drawn {
-    transform: scaleY(1);
-}
-
-.flow-enabled .flow-branch {
-    opacity: 0;
-    transition: opacity 180ms ease-out;
-}
-
-.flow-enabled .flow-branch path {
+/* How it works: threads tie each card to the spine.
+   Everything stays visible without JS or with reduced motion; app.js adds
+   .flow-enabled only when it will animate. */
+.flow-enabled .flow-trunk-base,
+.flow-enabled .flow-branch-base {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 500ms cubic-bezier(0.2, 0, 0, 1);
+    transition: stroke-dashoffset 900ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-.flow-enabled .flow-branch.is-drawn {
-    opacity: 1;
+.flow-enabled .flow-trunk-base {
+    transition-delay: 0ms;
 }
 
-.flow-enabled .flow-branch.is-drawn path {
+.flow-enabled .flow-branch-base {
+    transition-delay: 260ms;
+}
+
+.flow-enabled .flow-trunk-line.is-drawn .flow-trunk-base,
+.flow-enabled .flow-branch.is-drawn .flow-branch-base {
     stroke-dashoffset: 0;
+}
+
+/* One shared cycle: a pulse of colour leaves the top of the spine, runs down
+   it, and peels off into a card the moment it reaches that card's rung. Each
+   junction is delayed by the same fraction of the cycle the spine needs to
+   travel to it, so the spine and the cords stay locked in step forever. */
+.flow-trunk-base,
+.flow-thread-flow,
+.flow-branch-base,
+.flow-branch-flow {
+    stroke-linejoin: round;
+}
+
+.flow-thread-flow,
+.flow-branch-flow {
+    fill: none;
+    opacity: 0;
+}
+
+.flow-enabled .flow-trunk-line.is-drawn .flow-thread-flow {
+    stroke-dasharray: 0.14 0.86;
+    animation-name: hiwThreadFlow;
+    animation-duration: 11s;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+.flow-enabled .flow-branch.is-drawn .flow-branch-flow {
+    stroke-dasharray: 0.32 0.68;
+    animation-name: hiwBranchFlow;
+    animation-duration: 11s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-iteration-count: infinite;
+    animation-delay: calc(var(--flow-at, 0) * 11s);
+}
+
+/* Each cord's delay is measured from the rendered layout in app.js and written
+   to --flow-at, so the pulse peels off at the exact rung on every screen and
+   for both audiences. */
+
+@keyframes hiwThreadFlow {
+    0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+
+    6% {
+        opacity: 1;
+    }
+
+    92% {
+        opacity: 1;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+@keyframes hiwBranchFlow {
+    0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+    }
+
+    4% {
+        opacity: 1;
+    }
+
+    18% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+    }
+
+    26% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+
+    100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+    }
+}
+
+/* Payoff anchor halo drifting outward. */
+.flow-halo {
+    animation: hiwHaloDrift 3.6s ease-out 1.2s infinite;
+}
+
+@keyframes hiwHaloDrift {
+    0% {
+        transform: scale(0.72);
+        opacity: 0.75;
+    }
+
+    70% {
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1.35);
+        opacity: 0;
+    }
 }
 
 .flow-enabled .flow-step-card {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
     transition:
-        opacity 300ms ease-out,
-        transform 300ms ease-out;
+        opacity 420ms cubic-bezier(0.2, 0, 0, 1),
+        transform 420ms cubic-bezier(0.2, 0, 0, 1);
 }
 
 .flow-enabled .flow-step-card.is-drawn {
@@ -332,15 +490,29 @@ html[lang='bn'] body[data-page='landing'] .font-body {
         animation: none;
     }
 
-    .flow-enabled .flow-trunk-line,
+    .flow-halo {
+        animation: none;
+        opacity: 0.5;
+        transform: none;
+    }
+
     .flow-enabled .flow-step-card {
         transform: none;
     }
 
-    .flow-enabled .flow-trunk-line,
-    .flow-enabled .flow-branch,
-    .flow-enabled .flow-branch path,
+    .flow-enabled .flow-trunk-base,
+    .flow-enabled .flow-branch-base,
     .flow-enabled .flow-step-card {
         transition: none;
+    }
+
+    .flow-enabled .flow-trunk-base,
+    .flow-enabled .flow-branch-base {
+        animation: none !important;
+    }
+
+    .flow-thread-flow,
+    .flow-branch-flow {
+        display: none;
     }
 }

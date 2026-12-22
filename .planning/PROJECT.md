@@ -97,7 +97,7 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 | AI training data combines seeded history and live outcomes | Enables offline evaluation on fresh installs and can scale to real booking data | Approved for planning |
 | Default locale is English with Bangla toggle | English default with Bangla support persisted per user and session | Approved for planning |
 | Visual direction = "Sand & sage" (sand paper `#f4efe6`, deep olive `#4a5b43`, soft 20px cards, Nunito Sans) | Picked from three rendered pilots on the vendor profile plus a dense bookings table; the friendliest reading of "warm & human" that still holds up under table density | Approved — pilot lives in `resources/templates/sand-sage/` |
-| PDF engine = `barryvdh/laravel-dompdf` | Free PHP implementation without a Node/Chromium dependency | Approved for planning (not installed) |
+| PDF engine = `mccarlosen/laravel-mpdf` | Pure PHP with OpenType complex-script shaping (`useOTL => 0xFF`) so Bangla conjuncts (যুক্তাক্ষর) render properly; DomPDF breaks Bengali text | Approved for planning (not installed) |
 
 ---
 

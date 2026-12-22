@@ -16,11 +16,25 @@ it('serves landing photos as responsive webp', function () {
     expect($html)
         ->toContain('hero-handshake-480.webp')
         ->toContain('hero-handshake-896.webp')
-        ->toContain('service-tutoring-960.webp')
+        ->toContain('hero-electrician-896.webp')
+        ->toContain('hero-plumber-960.webp')
+        ->toContain('hero-cleaner-960.webp')
         ->not->toContain('images/landing/hero-electrician.png')
         ->not->toContain('images/landing/service-painting.png')
         ->not->toContain('images/landing/service-handyman.png')
-        ->and(substr_count($html, '<img '))->toBe(10);
+        ->and(substr_count($html, '<img '))->toBe(4);
+});
+
+it('lists the bookable services as icon cards', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach (['cleaning', 'electrician', 'plumber', 'ac-repair', 'tutor', 'mechanic', 'painting', 'handyman'] as $service) {
+        expect($html)->toContain('href="/search?service='.$service.'"');
+    }
+
+    expect($html)
+        ->toContain('data-i18n="service_tutoring"')
+        ->toContain('data-i18n="service_handyman"');
 });
 
 it('renders the public sign in page', function () {
@@ -54,12 +68,14 @@ it('renders the reset password request page with a working form', function () {
         ->assertSee('name="email"', false);
 });
 
-it('renders the verify contact page with phone and email channels', function () {
-    $this->get('/verify-contact')
+it('renders the email verification notice page with a resend form', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->get(route('verification.notice', absolute: false))
         ->assertOk()
-        ->assertSee('data-channel-panel="phone"', false)
-        ->assertSee('data-channel-panel="email"', false)
-        ->assertSee('data-otp-group', false);
+        ->assertSee('action="'.route('verification.send').'"', false)
+        ->assertSee($user->email);
 });
 
 it('renders the customer dashboard for a guest while no middleware is added', function () {
@@ -144,7 +160,6 @@ it('renders every unauthenticated surface page', function (string $uri) {
     '/register',
     '/forgot-password',
     '/reset-password/example-token',
-    '/verify-contact',
     '/support/login',
     '/support/forgot-password',
     '/support/activate',

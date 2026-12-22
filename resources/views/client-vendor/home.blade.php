@@ -33,7 +33,7 @@
 
                     <a href="/login" data-i18n="nav_login" class="hidden min-h-[48px] items-center justify-center rounded-control px-3 font-label text-label-md text-primary hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:inline-flex">Login</a>
 
-                    <a href="/register" class="inline-flex min-h-[48px] items-center justify-center rounded-control bg-primary px-gutter-md font-label text-label-lg text-on-primary transition-transform duration-tap-press ease-tap-press hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 active:scale-[0.98] md:px-gutter-lg">
+                    <a href="/register" class="inline-flex min-h-[48px] items-center justify-center rounded-control bg-primary px-gutter-md font-label text-label-lg text-on-primary transition-transform duration-tap-press ease-tap-press hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.98] md:px-gutter-lg">
                         <span data-i18n="nav_register">Register</span>
                     </a>
 
@@ -167,17 +167,17 @@
                 </div>
 
                 <!-- Electricians -->
-                <a href="/search?service=electrician" aria-label="Electricians" data-i18n-aria-label="photo_electricians" class="group relative order-2 block min-h-[180px] overflow-hidden rounded-card rounded-tl-none bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 lg:order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+                <a href="/search?service=electrician" aria-label="Electricians" data-i18n-aria-label="photo_electricians" class="group relative order-2 block min-h-[180px] overflow-hidden rounded-card rounded-tl-none bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas lg:order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                     <img src="/assets/client-vendor/images/landing/hero-electrician-896.webp" srcset="/assets/client-vendor/images/landing/hero-electrician-480.webp 480w, /assets/client-vendor/images/landing/hero-electrician-896.webp 896w" sizes="(min-width: 1024px) 290px, 45vw" alt="Bangladeshi male electrician testing a wall electrical panel with a multimeter" width="896" height="1200" decoding="async" class="h-full w-full object-cover object-center">
                 </a>
 
                 <!-- Plumbers -->
-                <a href="/search?service=plumber" aria-label="Plumbers" data-i18n-aria-label="photo_plumbers" class="group relative order-3 block min-h-[180px] overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 lg:order-2 lg:col-span-2 lg:col-start-2 lg:row-start-1">
+                <a href="/search?service=plumber" aria-label="Plumbers" data-i18n-aria-label="photo_plumbers" class="group relative order-3 block min-h-[180px] overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas lg:order-2 lg:col-span-2 lg:col-start-2 lg:row-start-1">
                     <img src="/assets/client-vendor/images/landing/hero-plumber-960.webp" srcset="/assets/client-vendor/images/landing/hero-plumber-480.webp 480w, /assets/client-vendor/images/landing/hero-plumber-960.webp 960w" sizes="(min-width: 1024px) 600px, 45vw" alt="Bangladeshi male plumber tightening pipe fittings under a bathroom sink" width="960" height="536" decoding="async" class="h-full w-full object-cover object-center">
                 </a>
 
                 <!-- Cleaners -->
-                <a href="/search?service=cleaning" aria-label="Cleaners" data-i18n-aria-label="photo_cleaners" class="group relative hidden min-h-[180px] overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 lg:order-3 lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:block">
+                <a href="/search?service=cleaning" aria-label="Cleaners" data-i18n-aria-label="photo_cleaners" class="group relative hidden min-h-[180px] overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-canvas lg:order-3 lg:col-span-2 lg:col-start-2 lg:row-start-2 lg:block">
                     <img src="/assets/client-vendor/images/landing/hero-cleaner-960.webp" srcset="/assets/client-vendor/images/landing/hero-cleaner-480.webp 480w, /assets/client-vendor/images/landing/hero-cleaner-960.webp 960w" sizes="(min-width: 1024px) 600px, 45vw" alt="Bangladeshi male cleaner wiping a living room coffee table in Dhaka" width="960" height="536" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
                 </a>
             </div>
@@ -192,7 +192,7 @@
                             <h2 data-i18n="services_title" class="text-balance font-headline text-headline-md-mobile text-ink md:text-headline-md">Services you can book on Kachei</h2>
                             <p data-i18n="services_sub" class="mt-2 max-w-2xl font-body text-body-md text-body md:text-body-lg">Find a verified professional for your home, vehicle or lessons.</p>
                         </div>
-                        <a href="/search" class="hidden min-h-[48px] shrink-0 items-center gap-3 rounded-control bg-primary py-2 pl-5 pr-2.5 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 md:inline-flex">
+                        <a href="/search" class="hidden min-h-[48px] shrink-0 items-center gap-3 rounded-control bg-primary py-2 pl-5 pr-2.5 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft md:inline-flex">
                             <span data-i18n="services_view_all">See all services</span>
                             <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-surface text-primary" aria-hidden="true">
                                 <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
@@ -200,107 +200,112 @@
                         </a>
                     </div>
 
-                    <!-- 8-card Bento -->
-                    <div class="grid auto-rows-[160px] grid-cols-2 gap-gutter-md lg:auto-rows-[170px] lg:grid-cols-12">
+                    <!-- Uniform Service Grid -->
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
                         <!-- 1. Home cleaning -->
-                        <a href="/search?service=cleaning" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-3 lg:row-span-2">
-                            <img src="/assets/client-vendor/images/landing/service-cleaning-896.webp" srcset="/assets/client-vendor/images/landing/service-cleaning-480.webp 480w, /assets/client-vendor/images/landing/service-cleaning-896.webp 896w" sizes="(min-width: 1024px) 290px, 45vw" alt="Bangladeshi male cleaner wiping a sunlit apartment window frame in Dhaka" width="896" height="1200" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_cleaning" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">Home cleaning</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=cleaning" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="sparkles" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_cleaning" class="mt-5 font-title text-title-md text-ink">Home cleaning</span>
                         </a>
 
                         <!-- 2. Electrical -->
-                        <a href="/search?service=electrician" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-6 lg:row-span-1">
-                            <img src="/assets/client-vendor/images/landing/service-electrical-960.webp" srcset="/assets/client-vendor/images/landing/service-electrical-480.webp 480w, /assets/client-vendor/images/landing/service-electrical-960.webp 960w" sizes="(min-width: 1024px) 590px, 45vw" alt="Bangladeshi male electrician installing a wall sconce light fixture in a Dhaka home" width="960" height="536" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_electrical" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">Electrical</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=electrician" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="zap" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_electrical" class="mt-5 font-title text-title-md text-ink">Electrical</span>
                         </a>
 
                         <!-- 3. Plumbing -->
-                        <a href="/search?service=plumber" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-3 lg:row-span-1">
-                            <img src="/assets/client-vendor/images/landing/service-plumbing-960.webp" srcset="/assets/client-vendor/images/landing/service-plumbing-480.webp 480w, /assets/client-vendor/images/landing/service-plumbing-960.webp 960w" sizes="(min-width: 1024px) 290px, 45vw" alt="Bangladeshi male plumber tightening a stainless steel kitchen faucet with a wrench" width="960" height="717" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_plumbing" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">Plumbing</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=plumber" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="droplets" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_plumbing" class="mt-5 font-title text-title-md text-ink">Plumbing</span>
                         </a>
 
                         <!-- 4. AC and appliance repair -->
-                        <a href="/search?service=ac-repair" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-3 lg:row-span-1">
-                            <img src="/assets/client-vendor/images/landing/service-ac-960.webp" srcset="/assets/client-vendor/images/landing/service-ac-480.webp 480w, /assets/client-vendor/images/landing/service-ac-960.webp 960w" sizes="(min-width: 1024px) 290px, 45vw" alt="Bangladeshi male technician cleaning an open split air-conditioner unit on a bedroom wall" width="960" height="717" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_ac" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">AC &amp; appliance</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=ac-repair" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="wind" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_ac" class="mt-5 font-title text-title-md text-ink">AC &amp; appliance</span>
                         </a>
 
                         <!-- 5. Tutoring -->
-                        <a href="/search?service=tutor" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-6 lg:row-span-1">
-                            <img src="/assets/client-vendor/images/landing/service-tutoring-960.webp" srcset="/assets/client-vendor/images/landing/service-tutoring-480.webp 480w, /assets/client-vendor/images/landing/service-tutoring-960.webp 960w" sizes="(min-width: 1024px) 590px, 45vw" alt="Bangladeshi male tutor explaining a geometry diagram to a teenage schoolboy at a desk" width="960" height="536" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_tutoring" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">Tutoring</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=tutor" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="graduation-cap" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_tutoring" class="mt-5 font-title text-title-md text-ink">Tutoring</span>
                         </a>
 
                         <!-- 6. Mechanic -->
-                        <a href="/search?service=mechanic" class="group relative block overflow-hidden rounded-card bg-mint-100 transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-6 lg:row-span-1">
-                            <img src="/assets/client-vendor/images/landing/service-mechanic-960.webp" srcset="/assets/client-vendor/images/landing/service-mechanic-480.webp 480w, /assets/client-vendor/images/landing/service-mechanic-960.webp 960w" sizes="(min-width: 1024px) 590px, 45vw" alt="Bangladeshi male auto mechanic inspecting a raised car brake caliper in a Dhaka service bay" width="960" height="536" loading="lazy" decoding="async" class="h-full w-full object-cover object-center">
-                            <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-ink/70 to-transparent"></div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
-                                <span data-i18n="service_mechanic" class="inline-flex items-center rounded-full border border-surface/30 bg-ink/60 px-3 py-1 font-label text-label-sm text-on-primary md:text-label-md">Mechanic</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=mechanic" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="wrench" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
                             </div>
+                            <span data-i18n="service_mechanic" class="mt-5 font-title text-title-md text-ink">Mechanic</span>
                         </a>
 
                         <!-- 7. Painting -->
-                        <a href="/search?service=painting" class="group relative flex flex-col justify-between overflow-hidden rounded-card bg-mint-100 p-gutter-md transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-3 lg:row-span-1">
-                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface text-primary" aria-hidden="true">
-                                <x-client-vendor.icon name="paint-roller" class="h-5 w-5" />
-                            </span>
-                            <span class="flex items-center justify-between gap-2">
-                                <span data-i18n="service_painting" class="font-label text-label-lg text-ink">Painting</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=painting" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="paint-roller" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
-                            </span>
+                            </div>
+                            <span data-i18n="service_painting" class="mt-5 font-title text-title-md text-ink">Painting</span>
                         </a>
 
                         <!-- 8. Handyman -->
-                        <a href="/search?service=handyman" class="group relative flex flex-col justify-between overflow-hidden rounded-card bg-mint-100 p-gutter-md transition-shadow duration-state-change hover:ring-[3px] hover:ring-mint-200 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-focus lg:col-span-3 lg:row-span-1">
-                            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface text-primary" aria-hidden="true">
-                                <x-client-vendor.icon name="hammer" class="h-5 w-5" />
-                            </span>
-                            <span class="flex items-center justify-between gap-2">
-                                <span data-i18n="service_handyman" class="font-label text-label-lg text-ink">Handyman</span>
-                                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface text-primary transition-transform duration-state-change group-hover:translate-x-0.5" aria-hidden="true">
+                        <a href="/search?service=handyman" class="group flex min-h-[120px] flex-col justify-between rounded-card border border-border bg-surface p-5 transition-[border-color,box-shadow,transform] duration-state-change hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-[0_6px_20px_rgba(15,23,42,0.06)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-soft">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-mint-50 text-primary transition-colors duration-state-change group-hover:bg-primary group-hover:text-on-primary" aria-hidden="true">
+                                    <x-client-vendor.icon name="hammer" class="h-5 w-5" />
+                                </span>
+                                <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition-[color,transform] duration-state-change group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true">
                                     <x-client-vendor.icon name="arrow-right" class="h-4 w-4" />
                                 </span>
-                            </span>
+                            </div>
+                            <span data-i18n="service_handyman" class="mt-5 font-title text-title-md text-ink">Handyman</span>
                         </a>
                     </div>
-
                     <a href="/search" class="mt-gutter-lg inline-flex min-h-[48px] w-full items-center justify-center gap-3 rounded-control bg-primary px-5 py-3 font-label text-label-lg text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:hidden">
                         <span data-i18n="services_view_all">See all services</span>
                         <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-surface text-primary" aria-hidden="true">
@@ -312,234 +317,254 @@
         </div>
 
         <!-- 4. How it works -->
-        <section id="how-it-works" class="px-panel-gutter-sm py-section-pad-sm md:px-panel-gutter md:py-section-pad">
-            <div class="mx-auto max-w-[1200px]">
-                <div class="flex flex-col items-center text-center">
-                    <h2 data-i18n="how_title" class="text-balance font-headline text-headline-lg-mobile text-ink md:text-headline-lg">How Kachei works</h2>
-                    <p data-i18n="how_sub" class="mt-gutter-md inline-block rounded-control border border-mint-200 bg-mint-50 px-4 py-2.5 font-body text-body-md text-on-mint-50">Customers never pay for unfinished work. Professionals never chase cash.</p>
+        <section id="how-it-works" class="py-section-pad-sm lg:py-section-pad">
+            <div class="mx-auto w-full max-w-[1360px] px-panel-gutter-sm lg:px-panel-gutter">
+                <div class="mx-auto max-w-[1200px]">
+                    <div class="flex flex-col items-center text-center">
+                        <h2 data-i18n="how_title" class="text-balance font-headline text-headline-lg-mobile text-ink lg:text-headline-lg">How Kachei works</h2>
+                        <p data-i18n="how_sub" class="mt-gutter-md inline-block rounded-control border border-mint-200 bg-mint-50 px-4 py-2.5 font-body text-body-md text-on-mint-50">Customers never pay for unfinished work. Professionals never chase cash.</p>
 
-                    <!-- Audience Toggle -->
-                    <div role="tablist" aria-label="How Kachei works audience" class="mt-gutter-lg inline-flex items-center gap-2">
-                        <button type="button" role="tab" id="hiw-tab-customers" aria-controls="hiw-customers" aria-selected="true" data-hiw-tab="customers" data-i18n="how_tab_customers" class="min-h-[48px] rounded-control bg-primary px-5 font-label text-label-md text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">For customers</button>
-                        <button type="button" role="tab" id="hiw-tab-professionals" aria-controls="hiw-professionals" aria-selected="false" data-hiw-tab="professionals" data-i18n="how_tab_professionals" class="min-h-[48px] rounded-control border border-border-input bg-surface px-5 font-label text-label-md text-ink transition-colors duration-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">For professionals</button>
-                    </div>
-                </div>
-
-                <!-- Organic Trunk + Branches Flow -->
-                <div id="hiw-flow-container" class="relative mx-auto mt-12 max-w-[1040px] transition-opacity duration-state-change">
-                    <!-- Mobile trunk: a soft hand-drawn wiggle down the left gutter -->
-                    <svg class="flow-trunk-line pointer-events-none absolute bottom-16 left-0 top-0 w-12 overflow-visible lg:hidden" viewBox="0 0 48 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hiw-thread-mobile" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0" stop-color="#0F766E" stop-opacity="0"></stop>
-                                <stop offset="0.12" stop-color="#5EEAD4" stop-opacity="0.75"></stop>
-                                <stop offset="0.86" stop-color="#0F766E" stop-opacity="0.75"></stop>
-                                <stop offset="1" stop-color="#0F766E" stop-opacity="0.35"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path d="M18 0 C25 140, 11 280, 18 420 C25 560, 12 700, 18 840 C22 920, 16 962, 18 1000" pathLength="1" stroke="url(#hiw-thread-mobile)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                    </svg>
-
-                    <!-- Desktop trunk: a lazy sine ribbon running behind the cards -->
-                    <svg class="flow-trunk-line pointer-events-none absolute bottom-16 left-1/2 top-0 hidden w-[240px] -translate-x-1/2 overflow-visible lg:block" viewBox="0 0 240 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
-                        <defs>
-                            <linearGradient id="hiw-thread-desktop" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0" stop-color="#0F766E" stop-opacity="0"></stop>
-                                <stop offset="0.1" stop-color="#5EEAD4" stop-opacity="0.8"></stop>
-                                <stop offset="0.88" stop-color="#0F766E" stop-opacity="0.8"></stop>
-                                <stop offset="1" stop-color="#0F766E" stop-opacity="0.3"></stop>
-                            </linearGradient>
-                        </defs>
-                        <path d="M120 0 C154 120, 88 250, 120 380 C152 510, 90 640, 120 770 C140 862, 104 936, 120 1000" pathLength="1" stroke="url(#hiw-thread-desktop)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
-                    </svg>
-
-                    <!-- Customers Panel -->
-                    <ol id="hiw-customers" role="tabpanel" aria-labelledby="hiw-tab-customers" class="relative flex flex-col gap-10 pl-10 lg:gap-6 lg:pl-0">
-                        <!-- Step 1 (Left) -->
-                        <li class="relative lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:flex lg:justify-end lg:pr-16">
-                                <article class="flow-step-card w-full max-w-[420px] rounded-[22px] border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-9 w-9 shrink-0 -rotate-6 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">1</span>
-                                        <h3 data-i18n="how_c1_title" class="font-title text-title-lg text-ink">Compare verified pros</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_c1_body" class="font-body text-body-md text-body">Filter by area, availability, price in ৳ and reviews.</p>
-                                    </div>
-                                </article>
-                                <!-- Desktop curved branch -->
-                                <svg class="flow-branch pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="64" height="56" viewBox="0 0 64 56" fill="none" aria-hidden="true">
-                                    <path d="M0 18 C16 18, 28 46, 64 44" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="30" cy="37" r="2" fill="#99F6E4"></circle>
-                                    <circle cx="0" cy="18" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="64" cy="44" r="5" fill="#0F766E"></circle>
-                                </svg>
-                            </div>
-                            <!-- Mobile curved branch -->
-                            <svg class="flow-branch pointer-events-none absolute -left-7 top-4 overflow-visible lg:hidden" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-                                <path d="M18 44 C18 26, 22 10, 44 6" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="44" cy="6" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="18" cy="44" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-
-                        <!-- Step 2 (Right) -->
-                        <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:col-start-2 lg:pl-16">
-                                <!-- Desktop curved branch -->
-                                <svg class="flow-branch pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="64" height="56" viewBox="0 0 64 56" fill="none" aria-hidden="true">
-                                    <path d="M0 44 C36 46, 48 18, 64 16" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="35" cy="36" r="2" fill="#99F6E4"></circle>
-                                    <circle cx="64" cy="16" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="0" cy="44" r="5" fill="#0F766E"></circle>
-                                </svg>
-                                <article class="flow-step-card w-full max-w-[420px] rounded-[22px] border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-9 w-9 shrink-0 rotate-3 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">2</span>
-                                        <h3 data-i18n="how_c2_title" class="font-title text-title-lg text-ink">Book and pay into escrow</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_c2_body" class="font-body text-body-md text-body">Pay with bKash, Nagad or card. Kachei holds the money until the job is done.</p>
-                                        <div class="mt-3 flex flex-wrap items-center gap-2">
-                                            <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3L13 8L7 13L3 3Z" fill="#E2136E"></path></svg>
-                                                <span data-i18n="pay_bkash">bKash</span>
-                                            </span>
-                                            <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
-                                                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#F26522"></circle></svg>
-                                                <span data-i18n="pay_nagad">Nagad</span>
-                                            </span>
-                                            <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
-                                                <x-client-vendor.icon name="credit-card" class="h-3.5 w-3.5 text-primary" />
-                                                <span data-i18n="pay_card">Card</span>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </article>
-                            </div>
-                            <svg class="flow-branch pointer-events-none absolute -left-6 top-8 overflow-visible lg:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M2 24 V14 A10 10 0 0 1 12 4 H24" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="24" cy="4" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="2" cy="24" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-
-                        <!-- Step 3 (Left) -->
-                        <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:flex lg:justify-end lg:pr-12">
-                                <article class="flow-step-card w-full max-w-[420px] rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.08)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-100 font-label text-label-md text-primary">3</span>
-                                        <h3 data-i18n="how_c3_title" class="font-title text-title-lg text-ink">Confirm and review</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_c3_body" class="font-body text-body-md text-body">Approve the work. Payment is released and your review helps neighbours.</p>
-                                    </div>
-                                </article>
-                                <!-- Desktop curved branch -->
-                                <svg class="flow-branch pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="48" height="40" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-                                    <path d="M48 34 C32 34, 22 12, 0 12" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="0" cy="12" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="48" cy="34" r="4.5" fill="#0F766E"></circle>
-                                </svg>
-                            </div>
-                            <svg class="flow-branch pointer-events-none absolute -left-6 top-8 overflow-visible lg:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M2 24 V14 A10 10 0 0 1 12 4 H24" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="24" cy="4" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="2" cy="24" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-                    </ol>
-
-                    <!-- Professionals Panel -->
-                    <ol id="hiw-professionals" role="tabpanel" aria-labelledby="hiw-tab-professionals" hidden class="relative flex flex-col gap-8 pl-10 lg:gap-6 lg:pl-0">
-                        <!-- Step 1 (Left) -->
-                        <li class="relative lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:flex lg:justify-end lg:pr-12">
-                                <article class="flow-step-card w-full max-w-[420px] rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.08)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-100 font-label text-label-md text-primary">1</span>
-                                        <h3 data-i18n="how_p1_title" class="font-title text-title-lg text-ink">Verify once from your phone</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_p1_body" class="font-body text-body-md text-body">Upload your NID and trade licence to get the Verified badge.</p>
-                                    </div>
-                                </article>
-                                <svg class="flow-branch pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="48" height="40" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-                                    <path d="M48 34 C32 34, 22 12, 0 12" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="0" cy="12" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="48" cy="34" r="4.5" fill="#0F766E"></circle>
-                                </svg>
-                            </div>
-                            <svg class="flow-branch pointer-events-none absolute -left-6 top-8 overflow-visible lg:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M2 24 V14 A10 10 0 0 1 12 4 H24" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="24" cy="4" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="2" cy="24" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-
-                        <!-- Step 2 (Right) -->
-                        <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:col-start-2 lg:pl-12">
-                                <svg class="flow-branch pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="48" height="40" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-                                    <path d="M0 34 C16 34, 26 12, 48 12" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="48" cy="12" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="0" cy="34" r="4.5" fill="#0F766E"></circle>
-                                </svg>
-                                <article class="flow-step-card w-full max-w-[420px] rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.08)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-100 font-label text-label-md text-primary">2</span>
-                                        <h3 data-i18n="how_p2_title" class="font-title text-title-lg text-ink">Set your prices and hours</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_p2_body" class="font-body text-body-md text-body">Offer fixed packages, hourly rates or quotes. Take only the jobs you want.</p>
-                                    </div>
-                                </article>
-                            </div>
-                            <svg class="flow-branch pointer-events-none absolute -left-6 top-8 overflow-visible lg:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M2 24 V14 A10 10 0 0 1 12 4 H24" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="24" cy="4" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="2" cy="24" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-
-                        <!-- Step 3 (Left) -->
-                        <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
-                            <div class="relative lg:flex lg:justify-end lg:pr-12">
-                                <article class="flow-step-card w-full max-w-[420px] rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.06),0_1px_3px_rgba(15,23,42,0.08)]">
-                                    <header class="mb-gutter-sm flex items-center gap-3">
-                                        <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-100 font-label text-label-md text-primary">3</span>
-                                        <h3 data-i18n="how_p3_title" class="font-title text-title-lg text-ink">Get paid, see every taka</h3>
-                                    </header>
-                                    <div>
-                                        <p data-i18n="how_p3_body" class="font-body text-body-md text-body">Track earnings, commission and payouts in one ledger.</p>
-                                    </div>
-                                </article>
-                                <svg class="flow-branch pointer-events-none absolute right-0 top-1/2 hidden -translate-y-1/2 overflow-visible lg:block" width="48" height="40" viewBox="0 0 48 40" fill="none" aria-hidden="true">
-                                    <path d="M48 34 C32 34, 22 12, 0 12" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                    <circle cx="0" cy="12" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="3"></circle>
-                                    <circle cx="48" cy="34" r="4.5" fill="#0F766E"></circle>
-                                </svg>
-                            </div>
-                            <svg class="flow-branch pointer-events-none absolute -left-6 top-8 overflow-visible lg:hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                                <path d="M2 24 V14 A10 10 0 0 1 12 4 H24" pathLength="1" stroke="#0F766E" stroke-width="3" stroke-linecap="round"></path>
-                                <circle cx="24" cy="4" r="3.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5"></circle>
-                                <circle cx="2" cy="24" r="3.5" fill="#0F766E"></circle>
-                            </svg>
-                        </li>
-                    </ol>
-
-                    <!-- End Saffron Dot & Payoff Phrase -->
-                    <div class="mt-10 flex flex-col items-start pl-1.5 lg:items-center lg:pl-0">
-                        <div class="relative flex h-8 w-8 items-center justify-center">
-                            <span class="absolute inset-0 rounded-full bg-saffron-tint/50" aria-hidden="true"></span>
-                            <span class="absolute inset-1 rounded-full bg-saffron-tint" aria-hidden="true"></span>
-                            <span class="relative h-4 w-4 rounded-full bg-saffron" aria-hidden="true"></span>
+                        <!-- Audience Toggle -->
+                        <div role="tablist" aria-label="How Kachei works audience" class="mt-gutter-lg inline-flex items-center gap-2">
+                            <button type="button" role="tab" id="hiw-tab-customers" aria-controls="hiw-customers" aria-selected="true" data-hiw-tab="customers" data-i18n="how_tab_customers" class="min-h-[48px] rounded-control bg-primary px-5 font-label text-label-md text-on-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">For customers</button>
+                            <button type="button" role="tab" id="hiw-tab-professionals" aria-controls="hiw-professionals" aria-selected="false" data-hiw-tab="professionals" data-i18n="how_tab_professionals" class="min-h-[48px] rounded-control border border-border-input bg-surface px-5 font-label text-label-md text-ink transition-colors duration-state-change hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">For professionals</button>
                         </div>
-                        <p id="hiw-payoff" class="mt-3 font-title text-title-md text-ink">
-                            <span data-payoff="customers" data-i18n="how_payoff_customers">You only pay for finished work</span>
-                            <span data-payoff="professionals" data-i18n="how_payoff_professionals" hidden>Your payout is guaranteed</span>
-                        </p>
+                    </div>
+
+                    <!-- Organic Trunk + Branches Flow -->
+                    <div id="hiw-flow-container" class="relative mx-auto mt-12 max-w-[1040px] transition-opacity duration-state-change">
+                        <div class="relative">
+                            <!-- Thread gradients shared by every branch below -->
+                            <svg class="pointer-events-none absolute h-0 w-0" aria-hidden="true" focusable="false">
+                                <defs>
+                                    <linearGradient id="hiw-branch-to-right" x1="0" y1="0" x2="1" y2="0">
+                                        <stop offset="0" stop-color="#0F766E" stop-opacity="0.9"></stop>
+                                        <stop offset="0.68" stop-color="#0F766E" stop-opacity="0.6"></stop>
+                                        <stop offset="1" stop-color="#0F766E" stop-opacity="0"></stop>
+                                    </linearGradient>
+                                    <linearGradient id="hiw-branch-to-left" x1="1" y1="0" x2="0" y2="0">
+                                        <stop offset="0" stop-color="#0F766E" stop-opacity="0.9"></stop>
+                                        <stop offset="0.68" stop-color="#0F766E" stop-opacity="0.6"></stop>
+                                        <stop offset="1" stop-color="#0F766E" stop-opacity="0"></stop>
+                                    </linearGradient>
+                                    <linearGradient id="hiw-trunk-fade" gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="12" y2="1000">
+                                        <stop offset="0" stop-color="#0F766E" stop-opacity="0"></stop>
+                                        <stop offset="0.06" stop-color="#0D9488" stop-opacity="0.9"></stop>
+                                        <stop offset="0.9" stop-color="#0F766E" stop-opacity="0.85"></stop>
+                                        <stop offset="1" stop-color="#0F766E" stop-opacity="0.35"></stop>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+
+                            <!-- Mobile trunk: a slack thread down the left gutter -->
+                            <svg class="flow-trunk-line pointer-events-none absolute left-[14px] top-0 h-[calc(100%-24px)] w-6 overflow-visible lg:hidden" viewBox="0 0 24 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                <path class="flow-trunk-base" d="M12 0 L12 1000" pathLength="1" stroke="url(#hiw-trunk-fade)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                <path class="flow-thread-flow" pathLength="1" d="M12 0 L12 1000" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                            </svg>
+
+                            <!-- Desktop trunk: a slack thread the cards hang from -->
+                            <svg class="flow-trunk-line pointer-events-none absolute left-1/2 top-0 hidden h-[calc(100%-24px)] w-6 -translate-x-1/2 overflow-visible lg:block" viewBox="0 0 24 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                <path class="flow-trunk-base" d="M12 0 C18 80, 6 160, 12 240 C18 320, 6 400, 12 480 C18 560, 6 640, 12 720 C18 800, 6 880, 12 960 C14 980, 11 990, 12 1000" pathLength="1" stroke="url(#hiw-trunk-fade)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                <path class="flow-thread-flow" pathLength="1" d="M12 0 C18 80, 6 160, 12 240 C18 320, 6 400, 12 480 C18 560, 6 640, 12 720 C18 800, 6 880, 12 960 C14 980, 11 990, 12 1000" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                            </svg>
+
+                            <!-- Customers Panel -->
+                            <ol id="hiw-customers" role="tabpanel" aria-labelledby="hiw-tab-customers" class="relative flex flex-col gap-10 pl-10 lg:gap-6 lg:pl-0">
+                            <!-- Step 1 (Left) -->
+                            <li class="relative lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:flex lg:justify-end lg:pr-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 -rotate-6 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">1</span>
+                                                <h3 data-i18n="how_c1_title" class="font-title text-title-lg text-ink">Compare verified pros</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_c1_body" class="font-body text-body-md text-body">Filter by area, availability, price in ৳ and reviews.</p>
+                                            </div>
+                                        </article>
+                                        <!-- Desktop cord: card bottom centre -> spine -->
+                                        <svg class="flow-branch flow-cord-tr pointer-events-none absolute left-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M274 56 C271 18, 3 40, 0 0" pathLength="1" stroke="url(#hiw-branch-to-right)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M274 56 C271 18, 3 40, 0 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: spine -> card edge -->
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+
+                            <!-- Step 2 (Right) -->
+                            <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:col-start-2 lg:pl-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 rotate-3 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">2</span>
+                                                <h3 data-i18n="how_c2_title" class="font-title text-title-lg text-ink">Book and pay into escrow</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_c2_body" class="font-body text-body-md text-body">Pay with bKash, Nagad or card. Kachei holds the money until the job is done.</p>
+                                                <div class="mt-3 flex flex-wrap items-center gap-2">
+                                                    <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
+                                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3L13 8L7 13L3 3Z" fill="#E2136E"></path></svg>
+                                                        <span data-i18n="pay_bkash">bKash</span>
+                                                    </span>
+                                                    <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
+                                                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#F26522"></circle></svg>
+                                                        <span data-i18n="pay_nagad">Nagad</span>
+                                                    </span>
+                                                    <span class="inline-flex items-center gap-1.5 rounded-control border border-border bg-surface px-2.5 py-1 font-label text-label-sm text-ink">
+                                                        <x-client-vendor.icon name="credit-card" class="h-3.5 w-3.5 text-primary" />
+                                                        <span data-i18n="pay_card">Card</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </article>
+                                        <!-- Desktop cord: card bottom centre -> spine -->
+                                        <svg class="flow-branch flow-cord-tl pointer-events-none absolute right-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M0 56 C3 18, 271 40, 274 0" pathLength="1" stroke="url(#hiw-branch-to-left)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M0 56 C3 18, 271 40, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+
+                            <!-- Step 3 (Left) -->
+                            <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:flex lg:justify-end lg:pr-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 -rotate-3 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">3</span>
+                                                <h3 data-i18n="how_c3_title" class="font-title text-title-lg text-ink">Confirm and review</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_c3_body" class="font-body text-body-md text-body">Approve the work. Payment is released and your review helps neighbours.</p>
+                                            </div>
+                                        </article>
+                                        <svg class="flow-branch flow-cord-tr pointer-events-none absolute left-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M274 56 C271 18, 3 40, 0 0" pathLength="1" stroke="url(#hiw-branch-to-right)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M274 56 C271 18, 3 40, 0 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+                        </ol>
+
+                        <!-- Professionals Panel -->
+                        <ol id="hiw-professionals" role="tabpanel" aria-labelledby="hiw-tab-professionals" hidden class="relative flex flex-col gap-8 pl-10 lg:gap-6 lg:pl-0">
+                            <!-- Step 1 (Left) -->
+                            <li class="relative lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:flex lg:justify-end lg:pr-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 -rotate-6 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">1</span>
+                                                <h3 data-i18n="how_p1_title" class="font-title text-title-lg text-ink">Verify once from your phone</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_p1_body" class="font-body text-body-md text-body">Upload your NID and trade licence to get the Verified badge.</p>
+                                            </div>
+                                        </article>
+                                        <svg class="flow-branch flow-cord-tr pointer-events-none absolute left-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M274 56 C271 18, 3 40, 0 0" pathLength="1" stroke="url(#hiw-branch-to-right)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M274 56 C271 18, 3 40, 0 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+
+                            <!-- Step 2 (Right) -->
+                            <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:col-start-2 lg:pl-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 rotate-3 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">2</span>
+                                                <h3 data-i18n="how_p2_title" class="font-title text-title-lg text-ink">Set your prices and hours</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_p2_body" class="font-body text-body-md text-body">Offer fixed packages, hourly rates or quotes. Take only the jobs you want.</p>
+                                            </div>
+                                        </article>
+                                        <svg class="flow-branch flow-cord-tl pointer-events-none absolute right-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M0 56 C3 18, 271 40, 274 0" pathLength="1" stroke="url(#hiw-branch-to-left)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M0 56 C3 18, 271 40, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+
+                            <!-- Step 3 (Left) -->
+                            <li class="relative lg:-mt-8 lg:grid lg:grid-cols-2 lg:items-center">
+                                <div class="relative lg:flex lg:justify-end lg:pr-16">
+                                    <div class="relative w-full max-w-[420px]">
+                                        <article class="flow-step-card w-full rounded-card border border-border bg-surface p-gutter-lg shadow-[0_1px_2px_rgba(15,23,42,0.05),0_2px_8px_rgba(15,23,42,0.06)]">
+                                            <header class="mb-gutter-sm flex items-center gap-3">
+                                                <span class="inline-flex h-9 w-9 shrink-0 -rotate-3 items-center justify-center rounded-full bg-mint-100 font-display text-label-md text-primary ring-1 ring-mint-200 ring-offset-2 ring-offset-surface">3</span>
+                                                <h3 data-i18n="how_p3_title" class="font-title text-title-lg text-ink">Get paid, see every taka</h3>
+                                            </header>
+                                            <div>
+                                                <p data-i18n="how_p3_body" class="font-body text-body-md text-body">Track earnings, commission and payouts in one ledger.</p>
+                                            </div>
+                                        </article>
+                                        <svg class="flow-branch flow-cord-tr pointer-events-none absolute left-1/2 top-full hidden h-14 w-[calc(50%+64px)] overflow-visible lg:block" viewBox="0 0 274 56" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                            <path class="flow-branch-base" d="M274 56 C271 18, 3 40, 0 0" pathLength="1" stroke="url(#hiw-branch-to-right)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                            <path class="flow-branch-flow" pathLength="1" d="M274 56 C271 18, 3 40, 0 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <!-- Mobile cord: string -> card bottom centre -->
+                                <svg class="flow-branch flow-cord-m pointer-events-none absolute -bottom-9 -left-[14px] h-9 w-[calc(min(100%,420px)/2+14px)] overflow-visible lg:hidden" viewBox="0 0 274 36" preserveAspectRatio="none" fill="none" aria-hidden="true">
+                                    <path class="flow-branch-base" d="M0 4 C150 4, 274 30, 274 0" pathLength="1" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                    <path class="flow-branch-flow" pathLength="1" d="M0 4 C150 4, 274 30, 274 0" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+                                </svg>
+                            </li>
+                        </ol>
+
+                        <!-- Payoff anchor: the thread terminates in this seal -->
+                        <div class="relative mt-6 flex h-12 items-center pl-0.5 lg:mt-28 lg:justify-center lg:pl-0">
+                            <div class="relative flex h-12 w-12 items-center justify-center">
+                                <span class="flow-halo absolute inset-0 rounded-full border border-saffron/40" aria-hidden="true"></span>
+                                <span class="absolute inset-0 rounded-full bg-saffron-tint/50" aria-hidden="true"></span>
+                                <span class="relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-saffron-tint" aria-hidden="true">
+                                    <span class="h-4 w-4 rounded-full bg-saffron" aria-hidden="true"></span>
+                                </span>
+                            </div>
+                        </div>
+                        </div>
+
+                        <div class="mt-3 flex justify-center pl-0.5 text-center lg:pl-0">
+                            <p id="hiw-payoff" class="font-title text-title-md text-ink">
+                                <span data-payoff="customers" data-i18n="how_payoff_customers">You only pay for finished work</span>
+                                <span data-payoff="professionals" data-i18n="how_payoff_professionals" hidden>Your payout is guaranteed</span>
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -554,13 +579,13 @@
                         <h2 data-i18n="pros_title" class="text-balance font-headline text-headline-md-mobile text-ink md:text-headline-md">Grow your work with Kachei</h2>
                         <p data-i18n="pros_sub" class="mt-3 text-pretty font-body text-body-md text-body">Get more customers and get paid safely, from your phone.</p>
                         <div class="mt-gutter-lg">
-                            <a href="/register?role=professional" data-i18n="join_professional" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 sm:w-auto">Join as a professional</a>
+                            <a href="/register?role=professional" data-i18n="join_professional" class="inline-flex min-h-[48px] w-full items-center justify-center rounded-control bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-warm sm:w-auto">Join as a professional</a>
                         </div>
                     </div>
 
                     <!-- 2. More customers -->
                     <article class="relative flex flex-col justify-between gap-gutter-md overflow-hidden rounded-card bg-primary p-gutter-lg text-on-primary lg:col-span-7">
-                        <div class="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-primary-hover/50" aria-hidden="true"></div>
+                        <div class="pointer-events-none absolute -bottom-10 -right-10 h-40 w-40 rounded-full bg-surface/10" aria-hidden="true"></div>
                         <div class="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface/20 text-on-primary">
                             <x-client-vendor.icon name="users" class="h-7 w-7" />
                         </div>
@@ -734,11 +759,11 @@
                         <h2 data-i18n="help_cta_title" class="text-balance font-headline text-headline-lg-mobile text-ink md:text-headline-lg">Still need help?</h2>
                         <p data-i18n="help_cta_sub" class="mt-3 max-w-md font-body text-body-lg text-body">Call or message us. We reply in Bangla and English.</p>
                         <div class="mt-gutter-lg flex flex-col items-stretch gap-gutter-md sm:flex-row sm:items-center">
-                            <a href="tel:+8801700000000" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2">
+                            <a href="tel:+8801700000000" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-control bg-primary px-gutter-lg py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-warm">
                                 <x-client-vendor.icon name="phone" class="h-5 w-5" />
                                 <span data-i18n="help_call">Call us · +880 1700-000000</span>
                             </a>
-                            <a href="https://wa.me/8801700000000" target="_blank" rel="noopener noreferrer" data-i18n="help_whatsapp" class="inline-flex min-h-[48px] items-center justify-center rounded-control border border-primary bg-surface px-gutter-lg py-3 font-label text-label-lg text-primary transition-colors duration-state-change hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2">WhatsApp us</a>
+                            <a href="https://wa.me/8801700000000" target="_blank" rel="noopener noreferrer" data-i18n="help_whatsapp" class="inline-flex min-h-[48px] items-center justify-center rounded-control border border-primary bg-surface px-gutter-lg py-3 font-label text-label-lg text-primary transition-colors duration-state-change hover:bg-mint-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-warm">WhatsApp us</a>
                         </div>
                     </div>
                 </div>
@@ -751,7 +776,7 @@
                 <div class="mx-auto flex max-w-[1200px] flex-col items-center">
                     <h2 data-i18n="cta_title" class="max-w-2xl text-balance font-headline text-headline-lg-mobile text-on-primary md:text-headline-lg">Find a trusted professional near you</h2>
                     <div class="mt-gutter-xl flex w-full flex-col items-stretch justify-center gap-gutter-md sm:w-auto sm:flex-row sm:items-center">
-                        <a href="/search" data-i18n="cta_find" class="inline-flex min-h-[48px] items-center justify-center rounded-control bg-saffron px-gutter-lg py-3 font-label text-label-lg text-on-saffron transition-colors duration-state-change hover:bg-saffron-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 active:bg-saffron-active">Find a professional</a>
+                        <a href="/search" data-i18n="cta_find" class="inline-flex min-h-[48px] items-center justify-center rounded-control bg-saffron px-gutter-lg py-3 font-label text-label-lg text-on-saffron transition-colors duration-state-change hover:bg-saffron-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-primary-dark active:bg-saffron-active">Find a professional</a>
                         <a href="/register?role=professional" data-i18n="join_professional" class="inline-flex min-h-[48px] items-center justify-center rounded-control border-2 border-surface px-gutter-lg py-3 font-label text-label-lg text-on-primary transition-colors duration-state-change hover:bg-surface/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mint-200">Join as a professional</a>
                     </div>
                 </div>
@@ -806,9 +831,9 @@
             <!-- Bottom row -->
             <div class="flex flex-col justify-between gap-gutter-md pt-8 md:flex-row md:items-center">
                 <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-                    <a href="/terms" data-i18n="footer_terms" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-muted hover:text-primary md:min-h-0">Terms</a>
-                    <a href="/privacy" data-i18n="footer_privacy" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-muted hover:text-primary md:min-h-0">Privacy</a>
-                    <a href="/refund-policy" data-i18n="footer_refund" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-muted hover:text-primary md:min-h-0">Refund and cancellation policy</a>
+                    <a href="/terms" data-i18n="footer_terms" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-body hover:text-primary md:min-h-0">Terms</a>
+                    <a href="/privacy" data-i18n="footer_privacy" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-body hover:text-primary md:min-h-0">Privacy</a>
+                    <a href="/refund-policy" data-i18n="footer_refund" class="inline-flex min-h-[48px] items-center font-body text-body-sm text-body hover:text-primary md:min-h-0">Refund and cancellation policy</a>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3">
@@ -830,7 +855,7 @@
                     <button type="button" data-lang-toggle class="inline-flex min-h-[48px] items-center rounded-control px-2 font-label text-label-sm text-body hover:text-primary md:min-h-0">
                         <span data-lang-label>বাংলা / EN</span>
                     </button>
-                    <span data-i18n="footer_copyright" class="font-body text-body-sm text-muted">© 2026 Kachei</span>
+                    <span data-i18n="footer_copyright" class="font-body text-body-sm text-body">© 2026 Kachei</span>
                 </div>
             </div>
         </div>

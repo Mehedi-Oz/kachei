@@ -13,12 +13,24 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('name', 120);
+            $table->string('email', 190)->unique();
+            $table->string('phone', 20)->nullable()->unique();
+            $table->enum('account_type', ['marketplace', 'staff'])->default('marketplace');
+            $table->enum('intended_type', ['client', 'vendor'])->nullable();
+            $table->enum('status', ['active', 'suspended', 'banned'])->default('active');
             $table->string('password');
+            $table->string('avatar_path')->nullable();
+            $table->string('locale', 5)->default('en');
+            $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('phone_verified_at')->nullable();
+            $table->timestamp('suspended_at')->nullable();
+            $table->text('suspension_reason')->nullable();
+            $table->timestamp('last_login_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
+
+            $table->index(['account_type', 'status']);
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {
@@ -42,8 +54,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };

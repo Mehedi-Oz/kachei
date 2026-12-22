@@ -18,7 +18,7 @@ Schema for v1. One section per migration, in creation order. Phase column = the 
 
 | # | Migration | Phase | Purpose |
 |---|-----------|-------|---------|
-| 0 | `0001_01_01_000000_create_users_table` (modify) | 1 | Add `account_type`, `status`, phone, locale, Fortify 2FA columns |
+| 0 | `0001_01_01_000000_create_users_table` (modify) | 1 | Add `account_type`, `intended_type`, `status`, phone, locale, etc. (Fortify 2FA columns are ALREADY added by existing `2026_12_17_150806_add_two_factor_columns_to_users_table.php` — do not duplicate) |
 | 0 | `*_create_cache_table`, `*_create_jobs_table` | — | Laravel defaults, keep |
 | 0 | `*_create_permission_tables` (Spatie) | 1 | Staff-only RBAC (`admin`, `support`) — never used for marketplace roles |
 | 1 | `create_user_addresses_table` | 1 | Saved service addresses |
@@ -208,7 +208,7 @@ Indexes: `(actor_id)`, `(subject_type, subject_id)`, `(action, created_at)`.
 | `vendor_profile_id` | FK, cascade | |
 | `division` | string(80) | |
 | `district` | string(80) | indexed |
-| `area` | string(80) nullable | |
+| `area` | string(80) default `''` | empty string instead of `NULL` so MySQL unique index prevents duplicate area-less rows |
 | `is_primary` | boolean default false | |
 | `timestamps` | | unique(`vendor_profile_id`,`district`,`area`) |
 
@@ -353,7 +353,7 @@ Index: `(vendor_profile_id)` for save counts.
 
 Indexes: `(vendor_profile_id, scheduled_at)`, `(customer_id, status, scheduled_at)`, `(status, scheduled_at)`.
 
-**Overlap invariant:** MySQL cannot express range exclusion. Enforce inside a transaction: `SELECT ... FOR UPDATE` the vendor profile row, re-check availability, then insert; on SQLite use `DB::transaction` with the same check. A unique `(vendor_profile_id, scheduled_at)` index catches exact duplicates as a backstop.
+**Overlap invariant:** MySQL cannot express range exclusion. Enforce inside a transaction: `SELECT ... FOR UPDATE` the vendor profile row, re-check overlapping active bookings (`requested|confirmed|in_progress`), then insert; on SQLite tests use `DB::transaction` (note: SQLite `:memory:` ignores `FOR UPDATE`, so validate real concurrency against MySQL/MariaDB in CI/staging). Do **not** put an unconditional `unique(vendor_profile_id, scheduled_at)` index on `bookings`, because it would block re-booking a slot after cancellation or decline.
 
 ### `booking_proposals`
 
@@ -415,7 +415,7 @@ Seeded keys: `commission_rate` (0.10), `cancellation_window_hours` (24), `remind
 | `gateway_reference` | string(120) nullable | unique when present |
 | `amount` | unsignedBigInteger | poisha, positive for all types |
 | `currency` | char(3) default `BDT` | |
-| `status` | enum(`pending`,`authorized`,`paid`,`settled`,`refunded`,`failed`,`cancelled`) | indexed |
+| `status` | enum(`pending`,`authorized`,`paid`,`settled`,`partially_refunded`,`refunded`,`failed`,`cancelled`) | indexed |
 | `platform_fee` | unsignedBigInteger default 0 | commission at time of payment |
 | `vendor_amount` | unsignedBigInteger nullable | amount − fee (on settlement) |
 | `parent_payment_id` | FK → payments nullable | refunds point at the original |
@@ -424,7 +424,7 @@ Seeded keys: `commission_rate` (0.10), `cancellation_window_hours` (24), `remind
 | `gateway_payload` | json nullable | raw callback, for audit only |
 | `timestamps` | | index(`(booking_id, status)`) |
 
-**State machine (provisional — payment flow to be discussed during the build):** `pending → authorized → paid → settled`; `pending|paid → failed|cancelled`; `paid|settled → refunded`. Only `paid → settled` credits the vendor ledger, after the job is validated as done and commission is deducted.
+**State machine (provisional — payment flow to be discussed during the build):** `pending → authorized → paid → settled`; `pending|paid → failed|cancelled`; `paid|settled → partially_refunded → refunded`. Enforce `SUM(refunds.amount) <= original.amount` inside a transaction. Only `paid → settled` credits the vendor ledger, after the job is validated as done and commission is deducted.
 
 ### `invoices`
 
@@ -713,7 +713,7 @@ The server-rendered Blade/HTML/CSS frontend adds **no frontend framework package
 | `laravel/fortify ^1.45` | Headless auth engine (login/logout, password reset, email verification, and **2FA**). Uses the existing `users`, `sessions`, `password_reset_tokens` tables plus the 2FA columns (`two_factor_secret`, `two_factor_recovery_codes`, `two_factor_confirmed_at`). Enforced for `staff` via middleware. | 1 |
 | `spatie/laravel-permission` | Staff-only RBAC (`admin`, `support`) with 8–12 coarse permissions max. Never used for marketplace client/vendor capabilities. | 1 |
 | `leaflet` (npm) | Map view with OpenStreetMap tiles (D3) | 4 |
-| `barryvdh/laravel-dompdf` | PDF invoices/reports (D8) | 6 |
+| `mccarlosen/laravel-mpdf` | PDF invoices/reports with `useOTL => 0xFF` for Bangla conjunct shaping (D8) | 6 |
 | `league/csv` | CSV export | 10 |
 | `intervention/image` | Vendor photo/document thumbnails | 2 |
 

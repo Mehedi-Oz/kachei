@@ -566,6 +566,11 @@ onReady(() => {
         const min = clampBudget(Number(budgetMin.value) || 100);
         const max = clampBudget(Number(budgetMax.value) || 600);
         budgetDisplay.textContent = `৳${min} – ৳${max}${max >= 1000 ? '+' : ''}`;
+
+        if (budgetRange instanceof HTMLInputElement) {
+            const pct = ((max - 100) / (1000 - 100)) * 100;
+            budgetRange.style.setProperty('--range-pct', `${pct}%`);
+        }
     };
 
     if (budgetRange instanceof HTMLInputElement && budgetMax instanceof HTMLInputElement) {
@@ -619,9 +624,120 @@ onReady(() => {
     };
 
     const canAnimate = container && !reducedMotion() && 'IntersectionObserver' in window;
+    let measureJoins = () => {};
 
     if (canAnimate) {
         container.classList.add('flow-enabled');
+
+        /* Cord shapes as drawn in the markup. The string end of each cord is
+           nudged onto the trunk's real curve when we align; the card end never
+           moves, so a cord always reads as hanging from the string. */
+        const shapes = {
+            'flow-cord-tr': {
+                spine: { x: 274, y: 56 },
+                card: { x: 0, y: 0 },
+                controls: [{ x: 271, y: 18 }, { x: 3, y: 40 }],
+            },
+            'flow-cord-tl': {
+                spine: { x: 0, y: 56 },
+                card: { x: 274, y: 0 },
+                controls: [{ x: 3, y: 18 }, { x: 271, y: 40 }],
+            },
+            'flow-cord-m': {
+                spine: { x: 0, y: 4 },
+                card: { x: 274, y: 0 },
+                controls: [{ x: 150, y: 4 }, { x: 274, y: 30 }],
+            },
+        };
+
+        const trunks = $$('.flow-trunk-line', container);
+        const cordItems = $$('.flow-branch', container)
+            .map((svg) => {
+                const shapeKey = Object.keys(shapes).find((name) => svg.classList.contains(name));
+
+                if (!shapeKey) {
+                    return null;
+                }
+
+                return {
+                    svg,
+                    shape: shapes[shapeKey],
+                    base: $('.flow-branch-base', svg),
+                    flow: $('.flow-branch-flow', svg),
+                };
+            })
+            .filter(Boolean);
+
+        const cordPath = (item, dx) => {
+            const { spine, card, controls } = item.shape;
+
+            return [
+                `M${(spine.x + dx).toFixed(2)} ${spine.y}`,
+                `C${(controls[0].x + dx).toFixed(2)} ${controls[0].y}`,
+                `${controls[1].x} ${controls[1].y}`,
+                `${card.x} ${card.y}`,
+            ].join(' ');
+        };
+
+        /* Where the trunk actually sits at a given height, in trunk viewBox
+           units, so a cord meets the thread wherever its curve has wandered. */
+        const trunkXAt = (trunk, v) => {
+            const path = $('.flow-trunk-base', trunk);
+
+            if (!path) {
+                return 12;
+            }
+
+            const total = path.getTotalLength();
+            let bestX = 12;
+            let bestDelta = Infinity;
+
+            for (let i = 0; i <= 120; i += 1) {
+                const point = path.getPointAtLength(total * (i / 120));
+                const delta = Math.abs(point.y - v);
+
+                if (delta < bestDelta) {
+                    bestDelta = delta;
+                    bestX = point.x;
+                }
+            }
+
+            return bestX;
+        };
+
+        measureJoins = () => {
+            const activeTrunk = trunks.find((trunk) => trunk.getBoundingClientRect().height > 0);
+
+            if (!activeTrunk) {
+                return;
+            }
+
+            const trunkRect = activeTrunk.getBoundingClientRect();
+            const trunkScaleX = trunkRect.width / 24;
+
+            cordItems.forEach((item) => {
+                const rect = item.svg.getBoundingClientRect();
+
+                if (!rect.width || !rect.height) {
+                    return;
+                }
+
+                const ctm = item.svg.getScreenCTM();
+
+                if (!ctm || !ctm.a || !ctm.d) {
+                    return;
+                }
+
+                const screenY = ctm.d * item.shape.spine.y + ctm.f;
+                const v = Math.min(1000, Math.max(0, ((screenY - trunkRect.top) / trunkRect.height) * 1000));
+                const dx = (trunkXAt(activeTrunk, v) - 12) * (trunkScaleX / ctm.a);
+                const d = cordPath(item, dx);
+
+                item.base?.setAttribute('d', d);
+                item.flow?.setAttribute('d', d);
+                item.svg.style.setProperty('--flow-at', (v / 1000).toFixed(4));
+            });
+        };
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -631,6 +747,7 @@ onReady(() => {
                     }
 
                     drawFlow();
+                    measureJoins();
                     observer.disconnect();
                 });
             },
@@ -638,6 +755,18 @@ onReady(() => {
         );
 
         observer.observe(container);
+
+        window.addEventListener('resize', measureJoins);
+
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(measureJoins).observe(container);
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(measureJoins);
+        }
+
+        window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change', measureJoins);
     }
 
     tabs.forEach((tab) => {
@@ -660,6 +789,7 @@ onReady(() => {
                 professionals.toggleAttribute('hidden', audience !== 'professionals');
                 paintPayoff(audience);
                 drawFlow();
+                measureJoins();
 
                 if (container) {
                     container.style.opacity = '1';

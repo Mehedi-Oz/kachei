@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\AccountStatus;
+use App\Enums\AccountType;
+use App\Enums\IntendedType;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -27,6 +30,11 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'phone' => fake()->unique()->numerify('+88017########'),
+            'account_type' => AccountType::Marketplace,
+            'intended_type' => IntendedType::Client,
+            'status' => AccountStatus::Active,
+            'locale' => 'en',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -40,6 +48,29 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an internal staff account.
+     */
+    public function staff(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'account_type' => AccountType::Staff,
+            'intended_type' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the account is suspended.
+     */
+    public function suspended(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => AccountStatus::Suspended,
+            'suspended_at' => now(),
+            'suspension_reason' => 'Suspended by an administrator.',
         ]);
     }
 }

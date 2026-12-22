@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -8,22 +9,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::view('/', 'client-vendor.home')->name('home');
+Route::view('/', 'client-vendor.home')->name('public.home');
 
-Route::view('/login', 'client-vendor.auth.login')
-    ->name('login');
-
-Route::view('/register', 'client-vendor.auth.register')
-    ->name('register');
-
-Route::view('/forgot-password', 'client-vendor.auth.forgot-password')
-    ->name('password.request');
-
-Route::view('/reset-password/{token}', 'client-vendor.auth.forgot-password')
-    ->name('password.reset');
-
-Route::view('/verify-contact', 'client-vendor.auth.verify-contact')
-    ->name('verification.notice');
+Route::get('/home', fn(Request $request) => redirect()->route($request->user()->redirectHomeRoute()))
+    ->middleware(['auth'])
+    ->name('home');
 
 Route::view('/customer', 'client-vendor.dashboard.customer')->name('customer.dashboard');
 Route::view('/vendor', 'client-vendor.dashboard.customer')->name('vendor.dashboard');
@@ -32,10 +22,6 @@ Route::view('/vendor', 'client-vendor.dashboard.customer')->name('vendor.dashboa
 |--------------------------------------------------------------------------
 | Support
 |--------------------------------------------------------------------------
-|
-| The role gate lands with the roles migration. Until then the dashboards
-| have no middleware so every surface can be reviewed.
-|
 */
 
 Route::view('/support/login', 'support.auth.login')
