@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\IntendedType;
 use App\Models\User;
 use Illuminate\Support\Facades\Vite;
 
@@ -9,6 +10,29 @@ it('renders the public landing page', function () {
         ->assertSee(Vite::asset('resources/css/client-vendor/app.css'))
         ->assertSee('Book a trusted professional near you');
 });
+
+it('shows login and register links on the landing page for guests', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('href="/login"', false)
+        ->assertSee('href="/register"', false)
+        ->assertDontSee('data-i18n="nav_dashboard"', false);
+});
+
+it('replaces login and register links with the dashboard on the landing page for authenticated users', function (array $attributes, string $routeName) {
+    $user = User::factory()->create($attributes);
+
+    $this->actingAs($user)
+        ->get('/')
+        ->assertOk()
+        ->assertSee('href="'.route($routeName, absolute: false).'"', false)
+        ->assertSee('data-i18n="nav_dashboard"', false)
+        ->assertDontSee('href="/login"', false)
+        ->assertDontSee('href="/register"', false);
+})->with([
+    'customer' => [[], 'customer.dashboard'],
+    'vendor' => [['intended_type' => IntendedType::Vendor], 'vendor.dashboard'],
+]);
 
 it('renders the landing page without editorial photos', function () {
     $html = $this->get('/')->assertOk()->getContent();
@@ -49,28 +73,73 @@ it('lists the featured services with a see all services card', function () {
         ->and(substr_count($section, '<li class="flex">'))->toBe(4);
 });
 
-it('renders the public sign in page', function () {
+it('renders a unified public sign in page without role toggles', function () {
     $this->get('/login')
         ->assertOk()
         ->assertSee(Vite::asset('resources/css/client-vendor/app.css'))
-        ->assertSee('Welcome back');
-});
-
-it('renders the public sign in page with the vendor pane available', function () {
-    $this->get('/login?role=vendor')
-        ->assertOk()
-        ->assertSee('Steady local work,')
-        ->assertSee('Receive job requests from nearby Dhaka neighbourhoods');
-});
-
-it('renders the create account page with a working form', function () {
-    $this->get('/register')
-        ->assertOk()
-        ->assertSee('action="'.route('register.store').'"', false)
-        ->assertSee('name="_token"', false)
+        ->assertSee('Welcome back')
+        ->assertSee('action="'.route('login.store').'"', false)
         ->assertSee('name="email"', false)
         ->assertSee('name="password"', false)
-        ->assertSee('data-role-only="vendor"', false);
+        ->assertSee('name="remember"', false)
+        ->assertSee('Create an account')
+        ->assertDontSee('data-role-btn', false)
+        ->assertDontSee('data-auth-mode-tab', false)
+        ->assertDontSee("I'm a Customer")
+        ->assertDontSee('Sign in as customer')
+        ->assertDontSee('Sign in as vendor');
+});
+
+it('renders the same unified sign in form for any role query', function () {
+    $this->get('/login?role=vendor')
+        ->assertOk()
+        ->assertSee('Welcome back')
+        ->assertSee('action="'.route('login.store').'"', false)
+        ->assertDontSee('data-role-btn', false)
+        ->assertDontSee('Steady local work,')
+        ->assertDontSee('Receive job requests from nearby Dhaka neighbourhoods');
+});
+
+it('renders the create account page with the role toggle and planning fields', function () {
+    $this->get('/register')
+        ->assertOk()
+        ->assertSee('action="'.route('register.customer.store').'"', false)
+        ->assertSee('data-register-vendor-url="'.route('register.vendor.store').'"', false)
+        ->assertSee('name="_token"', false)
+        ->assertSee('data-role-btn="customer"', false)
+        ->assertSee('data-role-btn="vendor"', false)
+        ->assertDontSee('data-auth-mode-tab', false)
+        ->assertSee('name="name"', false)
+        ->assertSee('name="email"', false)
+        ->assertSee('name="phone"', false)
+        ->assertSee('name="password"', false)
+        ->assertSee('name="password_confirmation"', false)
+        ->assertSee('name="terms"', false)
+        ->assertSee('Already have an account?')
+        ->assertSee('One account can both book services and become a vendor')
+        ->assertDontSee('name="service_category"', false)
+        ->assertDontSee('name="service_area"', false)
+        ->assertDontSee('name="customer_area"', false);
+});
+
+it('renders the vendor registration variant at its own route', function () {
+    $this->get('/register/vendor')
+        ->assertOk()
+        ->assertSee('action="'.route('register.vendor.store').'"', false)
+        ->assertSee('Create your vendor account')
+        ->assertSee('Create vendor account')
+        ->assertSee('name="phone"', false)
+        ->assertSee('Log in to activate your vendor profile')
+        ->assertDontSee('name="service_category"', false);
+});
+
+it('renders the vendor registration variant when the role query targets vendors', function () {
+    $this->get('/register?role=vendor')
+        ->assertOk()
+        ->assertSee('action="'.route('register.vendor.store').'"', false)
+        ->assertSee('Create your vendor account')
+        ->assertSee('Create vendor account')
+        ->assertSee('name="phone"', false);
 });
 
 it('renders the reset password request page with a working form', function () {
@@ -120,15 +189,6 @@ it('renders the support dashboard with its own stylesheet', function () {
     $response->assertDontSee(Vite::asset('resources/css/admin/app.css'));
 });
 
-it('renders the support sign in page without public chrome', function () {
-    $response = $this->get('/support/login')->assertOk();
-
-    $response->assertSee(Vite::asset('resources/css/support/app.css'));
-    $response->assertDontSee(Vite::asset('resources/css/client-vendor/app.css'));
-    $response->assertDontSee('cv-topbar');
-    $response->assertSee('action="'.route('login.store').'"', false);
-});
-
 it('renders the admin dashboard with its own stylesheet', function () {
     $user = User::factory()->create();
 
@@ -142,27 +202,41 @@ it('renders the admin dashboard with its own stylesheet', function () {
     $response->assertDontSee(Vite::asset('resources/css/support/app.css'));
 });
 
-it('renders the admin sign in page without public chrome', function () {
-    $response = $this->get('/admin/login')->assertOk();
+it('renders the shared confirm password page with the public stylesheet', function () {
+    $user = User::factory()->create();
 
-    $response->assertSee(Vite::asset('resources/css/admin/app.css'));
-    $response->assertDontSee(Vite::asset('resources/css/client-vendor/app.css'));
-    $response->assertDontSee('cv-topbar');
-    $response->assertSee('action="'.route('login.store').'"', false);
-    $response->assertSee('action="'.route('two-factor.login.store').'"', false);
+    $this->actingAs($user)
+        ->get(route('password.confirm', absolute: false))
+        ->assertOk()
+        ->assertSee(Vite::asset('resources/css/client-vendor/app.css'))
+        ->assertSee('action="'.route('password.confirm.store').'"', false)
+        ->assertSee('name="password"', false);
 });
 
-it('renders the admin initial setup and activation flows', function () {
-    $this->get('/admin/setup')
-        ->assertOk()
-        ->assertSee('data-step-flow="gate"', false)
-        ->assertSee('data-step="create"', false);
+it('renders the shared two-factor challenge page during a challenged login', function () {
+    $user = User::factory()->create();
 
-    $this->get('/admin/activate')
+    $this->withSession(['login.id' => $user->id])
+        ->get(route('two-factor.login', absolute: false))
         ->assertOk()
-        ->assertSee('data-step-flow="identity"', false)
-        ->assertSee('data-step="totp"', false);
+        ->assertSee(Vite::asset('resources/css/client-vendor/app.css'))
+        ->assertSee('action="'.route('two-factor.login.store').'"', false)
+        ->assertSee('name="code"', false)
+        ->assertSee('name="recovery_code"', false);
 });
+
+it('does not expose retired portal auth pages', function (string $uri) {
+    $this->get($uri)->assertNotFound();
+})->with([
+    '/support/login',
+    '/support/forgot-password',
+    '/support/activate',
+    '/admin/login',
+    '/admin/forgot-password',
+    '/admin/activate',
+    '/admin/setup',
+    '/admin/reauthenticate',
+]);
 
 it('renders every unauthenticated surface page', function (string $uri) {
     $this->get($uri)->assertOk();
@@ -172,21 +246,4 @@ it('renders every unauthenticated surface page', function (string $uri) {
     '/register',
     '/forgot-password',
     '/reset-password/example-token',
-    '/support/login',
-    '/support/forgot-password',
-    '/support/activate',
-    '/admin/login',
-    '/admin/forgot-password',
-    '/admin/activate',
-    '/admin/setup',
 ]);
-
-it('renders the session reauthentication page with a working confirm form', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->get('/admin/reauthenticate')
-        ->assertOk()
-        ->assertSee('action="'.route('password.confirm.store').'"', false)
-        ->assertSee('name="password"', false);
-});

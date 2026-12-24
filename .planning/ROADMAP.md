@@ -17,7 +17,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 - [ ] **Phase 3: Service Catalog** - Category tree, vendor services, pricing models, add-ons
 - [ ] **Phase 4: Search & Discovery** - Keyword search, filters, sorting, map view, favorites
 - [ ] **Phase 5: Booking System** - Availability, request/accept/reschedule, lifecycle, recurring, reminders, anti-self-dealing guard
-- [ ] **Phase 6: Payments** - Gateway, commission, invoices, refunds, payout ledger (flow provisional)
+- [ ] **Phase 6: Payments** - SSLCommerz collection, verification, change orders, invoices, refunds, payout ledger
 - [ ] **Phase 7: Reviews, Messaging & Notifications** - Verified reviews, per-booking chat, email/SMS alerts
 - [ ] **Phase 8: Admin, Disputes & Trust & Safety** - Verification queue, disputes, user management, audit log, staff self-dealing guard
 - [ ] **Phase 9: AI Vendor Matching** - Learned relevance ranking with an NDCG evaluation and report
@@ -42,7 +42,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 
 **Goal**: A working application shell with one `users` identity (`account_type`: `marketplace` | `staff`), staff-only Spatie roles (`admin`, `support`), enforced staff 2FA, account-level suspension/ban with session invalidation, and authorization that never relies on hiding UI or active dashboard mode.
 **Depends on**: Nothing (first phase)
-**Requirements**: PLAT-01, PLAT-02, PLAT-03, PLAT-04, PLAT-05, AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10
+**Requirements**: PLAT-01, PLAT-02, PLAT-03, PLAT-04, PLAT-05, AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, AUTH-08, AUTH-09, AUTH-10, AUTH-11, AUTH-12
 **Success Criteria** (what must be TRUE):
 
   1. A visitor can register as a `marketplace` user (default client capability), verify email, log out, and log back in; public registration can never assign `staff`
@@ -61,8 +61,8 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 **Requirements**: VEND-01, VEND-02, VEND-03, VEND-04, VEND-05, VEND-06, VEND-07, VEND-08, VEND-09, VEND-10
 **Success Criteria** (what must be TRUE):
 
-  1. A `marketplace` user completes the Phase 2 onboarding steps (business information, service area, documents, and submission) on a phone-sized screen and lands in `verification_status = pending`; `staff` accounts are blocked from creating `vendor_profiles` via `DomainGuard`
-  2. An admin can open submitted documents from private disk storage via an authorized controller route (streamed or short-lived signed URL) — never from `storage/app/public` — and approve or reject with a reason; both reads (`document_viewed`) and decisions are written to `audit_logs`
+  1. A `marketplace` user (new vendor-path signup or existing client clicking "Become a Vendor") completes the Phase 2 onboarding steps (business info, service area, documents, and submission — with verified phone required before submission) on a phone-sized screen and lands in `verification_status = pending`; non-onboarding `/vendor/*` routes redirect users without a `vendor_profiles` row to onboarding via `has_vendor_profile`; `staff` accounts are blocked from creating `vendor_profiles` via `DomainGuard`
+  2. An admin can open submitted documents from private disk storage via an authorized controller route (streamed or short-lived signed URL) — never from `storage/app/public` — and approve or reject with a reason; both reads (`document.viewed`) and decisions are written to `audit_logs`
   3. Rejected vendors see the reason and can resubmit
   4. Approved vendors show a verified badge on their public profile
   5. Unverified or operationally suspended (`operational_status = suspended`) vendors cannot accept bookings; suspending a vendor does not overwrite `verification_status` or affect client capabilities
@@ -94,7 +94,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   1. A keyword search returns paginated matching services and vendors
   2. Filters and sorts can be combined and survive a page reload via the URL
   3. An empty result set renders a helpful empty state, not an error
-  4. A customer can save a vendor and find it again in favorites
+  4. A customer (including a dual-role vendor booking another vendor) can save a vendor and find it again in favorites; self-favoriting own `vendor_profiles` row is rejected
   5. The public vendor profile shows services and portfolio; availability is added in Phase 5 and reviews/rating summary in Phase 7
 
 **Plans**: 3 step-by-step plans (`04-01-PLAN.md` through `04-03-PLAN.md`)
@@ -118,16 +118,16 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 
 ### Phase 6: Payments
 
-**Goal**: Money can move through a sandbox gateway; the customer pays at booking and the vendor is settled after the job is validated, net of commission. (Payment flow is provisional — to be discussed during the build.)
+**Goal**: Platform-managed merchant collection: vendor accepts first (`awaiting_payment`), customer pays via SSLCommerz sandbox with raw-POST `verify_sign`, Order Validation API (`amount` vs `store_amount`), and reconciliation; work is verified via 6-digit Arrival OTP (+ `photo_fallback`), proof, and 48h auto-verify; signed `vendor_ledger_entries` settle into weekly payout batches after risk-tiered holds (3/7/14d) with maker-checker controls. Full design: `.planning/PAYMENT-LIFECYCLE-DESIGN.md`.
 **Depends on**: Phase 5
-**Requirements**: PAY-01, PAY-02, PAY-03, PAY-04, PAY-05, PAY-06, PAY-07, PAY-08, PAY-09, PAY-10, PAY-11, PAY-12
+**Requirements**: PAY-01, PAY-02, PAY-03, PAY-04, PAY-05, PAY-06, PAY-07, PAY-08, PAY-09, PAY-10, PAY-11, PAY-12, PAY-13
 **Success Criteria** (what must be TRUE):
 
-  1. A sandbox payment marks the booking paid and produces an invoice
-  2. A forged or replayed callback cannot mark a booking paid
-  3. A customer pays at booking and the vendor is notified to begin work
-  4. After the job is validated as done, commission is deducted and the vendor's share enters the payout ledger
-  5. A refund appears against the original payment and in the audit log
+  1. A verified sandbox payment moves `awaiting_payment → confirmed` and queues an immutable PDF invoice; confirmed refunds queue linked PDF `credit_notes`
+  2. Forged, mismatched-amount, or replayed callbacks cannot mark a booking paid; `duplicate_captured` / `captured_after_expiry` auto-refund; missed webhooks recover via `sslcommerz:reconcile`
+  3. Vendor accepts first (locking price), customer pays within `payment_window_hours`, and unpaid bookings expire with a 5m grace buffer
+  4. Completion is verified via 6-digit Arrival OTP (+ `photo_fallback`), proof submission, and client confirm or 48h auto-verify; signed `vendor_ledger_entries` support negative carry-forward and enter weekly batches after 3/7/14d holds with maker-checker above threshold
+  5. Async outbox refunds, supplemental change orders, and payout adjustments are traceable end to end in `payment_events` and `audit_logs`
 
 **Plans**: 5 step-by-step plans (`06-01-PLAN.md` through `06-05-PLAN.md`)
 
@@ -159,7 +159,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
   3. Resolving a dispute with a refund updates payment state and audit log together
   4. A support agent is refused verification and role-management actions via scoped Spatie permissions
   5. A staff member cannot be assigned to or act on a dispute or verification where they are a party (enforced at both assignment and action time)
-  6. Every privileged action — including `document_viewed` reads — is attributable in the audit log
+  6. Every privileged action — including `document.viewed` reads — is attributable in the audit log
 
 **Plans**: 4 step-by-step plans (`08-01-PLAN.md` through `08-04-PLAN.md`)
 
@@ -185,7 +185,7 @@ Build the trust loop in dependency order: a real app shell with unified marketpl
 **Requirements**: I18N-01, I18N-02, I18N-03, I18N-04, ANLY-01, ANLY-02, ANLY-03, ANLY-04, ANLY-05, ANLY-06
 **Success Criteria** (what must be TRUE):
 
-  1. Switching to Bangla changes the UI and persists across sessions
+  1. Switching to Bangla changes the UI via `lang/bn.json` and persists across sessions (untranslated strings fall back to English)
   2. Amounts, dates, and numbers render correctly in both locales
   3. An invoice and an SMS render in the recipient's language
   4. A vendor dashboard shows earnings, volume, rating trend, and views for a date range

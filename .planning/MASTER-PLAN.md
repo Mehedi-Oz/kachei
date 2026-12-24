@@ -1,7 +1,7 @@
 # Kachei — Master Build Plan
 
-**Status:** Planning only. No application code, no migrations, and no dependency installs have been made.
-**Companion documents:** `.planning/REQUIREMENTS.md` (120 features), `.planning/ROADMAP.md` (10 phases), `.planning/PAGES.md` (102 screens), `.planning/DATA-MODEL.md` (37 domain tables + `users`).
+**Status:** Planning + Phase 00.1 complete; early Phase 1 packages and base migrations are installed (`laravel/fortify:^1.45`, `spatie/laravel-permission:^8.6`, `pestphp/pest:^5.4`, `users`, Fortify 2FA columns, unused `passkeys`, Spatie `permission_tables`). No domain code or Phase 1–10 migrations exist yet.
+**Companion documents:** `.planning/REQUIREMENTS.md` (123 features), `.planning/ROADMAP.md` (10 phases + Phase 00.1), `.planning/PAGES.md` (102 screens), `.planning/DATA-MODEL.md` (42 domain tables + `users`), `.planning/PAYMENT-LIFECYCLE-DESIGN.md` (hardened payment architecture).
 
 This document is the reviewable summary. All 10 phases now have executable `PLAN.md` files in `.planning/phases/01-*` through `.planning/phases/10-*`.
 
@@ -21,14 +21,14 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 |------|----------|
 | Backend | Laravel 13, PHP 8.3+, Pest 5 |
 | Frontend | Server-rendered Blade templates + plain HTML/CSS + Tailwind 4 + minimal vanilla JS (no Inertia, Vue, React, Livewire, or SPA) |
-| Identity & Accounts | Single `users` table + `account_type` (`marketplace` \| `staff`) + `status` (`active` \| `suspended` \| `banned`). Every `marketplace` user has client capability by default; vendor capability is a verified `vendor_profiles` record |
+| Identity & Accounts | Single `users` table + `account_type` (`marketplace` \| `staff`) + `status` (`active` \| `suspended` \| `banned`). Every `marketplace` user has client capability by default; vendor capability is a verified `vendor_profiles` record. `intended_type` tracks initial signup intent only (never used for authorization). Normalized lowercase email & E.164 phone enforced before uniqueness checks |
 | Staff Authorization | Scoped `spatie/laravel-permission` strictly for `account_type = staff` (`admin`, `support`) with 8–12 coarse permissions max — never used for marketplace client/vendor checks |
 | Staff Security | Dedicated corporate-style emails (e.g. `@kachei-internal`), never self-registered, and mandatory 2FA enforced via `EnsureStaffTwoFactorEnabled` |
 | Money | Integer poisha, BDT only |
 | Payments | SSLCommerz sandbox first; bKash/Nagad behind the same interface |
 | Payouts | Simulated ledger, no real disbursement |
 | AI flagship | Smart vendor matching, evaluated with NDCG@10 vs a rating baseline |
-| Authorization | `CheckAccountStatus` + `EnsureAccountType` + `DomainGuard` + Policies + Form Requests + staff-only Spatie permissions — never UI hiding or active dashboard mode |
+| Authorization | `CheckAccountStatus` + `EnsureAccountType` + `EnsureHasVendorProfile` (for non-onboarding vendor workspace routes) + `DomainGuard` + Policies + Form Requests + staff-only Spatie permissions — never UI hiding or active dashboard mode |
 | Tests | Pest feature tests per phase; no phase ships without them |
 
 ## 3. Resolved decisions (locked for planning)
@@ -41,7 +41,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 | D4 | SMS provider | `SmsDriver` interface + `LogSmsDriver` | Log driver in dev/test; pluggable BD gateway or Twilio adapter for production |
 | D5 | Category approval | Per-category vendor approval (`vendor_categories`) | Admins approve which categories each vendor is verified to serve |
 | D6 | AI training data | Synthetic seeded history + live booking outcomes | Offline NDCG@10 evaluation works immediately on seeded data and scales to real bookings |
-| D7 | Default locale | English (`en`) default with Bangla (`bn`) toggle | Persisted per user and session |
+| D7 | Default locale | English (`en`) default with Bangla (`bn`) toggle | Use `{{ __('English text') }}` / `__('English text', [...])` everywhere from Phase 1; add Bangla translations in a single `lang/bn.json` (no `lang/en/*.php` key files) |
 | D8 | Invoice/report PDF engine | `mccarlosen/laravel-mpdf` | Pure PHP with `useOTL => 0xFF` for Bangla conjunct shaping (DomPDF breaks Bengali text) |
 | D9 | Staff RBAC | `spatie/laravel-permission` (staff-only) | Strictly for `account_type = staff` (`admin`, `support`), 8–12 coarse permissions max; always run `php artisan permission:cache-reset` after seeding/mutating roles |
 | D10 | Self-dealing & Staff Isolation | Shared `App\Support\DomainGuard` | Blocks `staff` from creating `vendor_profiles`; enforces `client_id !== vendor.user_id` on bookings, reviews, chats, and disputes; blocks staff from being assigned to or acting on disputes/verifications where they are a party |
@@ -51,7 +51,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 ## 4. Phase 0 — Project setup (before Phase 1)
 
 - [x] Approve D1–D10 for planning
-- [ ] Install approved Composer packages for Phase 1: `laravel/fortify:^1.45` and `spatie/laravel-permission`; reuse existing Tailwind 4/Vite tooling — no frontend framework packages
+- [x] Install approved Composer packages for Phase 1: `laravel/fortify:^1.45` and `spatie/laravel-permission:^8.6` (already in `composer.json`); reuse existing Tailwind 4/Vite tooling — no frontend framework packages
 - [ ] Configure `.env`: database, queue driver, mail driver, SMS log driver, filesystem disks (`public`, `private`)
 - [ ] Create storage disks: `private` (NID/trade licence documents, invoices, review photos) and `public` (avatars, portfolio images)
 - [ ] Set app timezone to UTC, display timezone Asia/Dhaka at the edge
@@ -104,10 +104,38 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 
 ## 6. Phase 2 — Vendor Profiles & Verification
 
-**Changes from base plan:**
-- **Migrations:** `vendor_profiles` (adds orthogonal `operational_status`: `active` | `suspended`, `suspended_at`, `suspension_reason` — **never** overwrites `verification_status`), `vendor_documents`, **`audit_logs`** (moved up from Phase 6), `vendor_service_areas`, `portfolio_items`.
-- **`DocumentService`:** private disk only — never `storage/app/public`. Served via authorized streamed controller or short-lived signed URL; **every view writes a `document.viewed` row to `audit_logs`**.
-- **Two-tier suspension:** suspending a vendor sets `vendor_profiles.operational_status = suspended` and blocks vendor operations/search visibility only; client capabilities remain unaffected.
+**Goal:** a `marketplace` user can present a complete, document-verified `vendor_profiles` business identity on private storage that an admin can approve, with vendor suspension kept orthogonal to verification status.
+
+**Deliverables**
+- 4-step Phase 2 onboarding wizard (business info → service area → documents → review/submit; phone verification required before submit)
+- `EnsureHasVendorProfile` (`has_vendor_profile`) gating non-onboarding `/vendor/*` workspace routes
+- Private document storage (`serve => false`) with authorized streaming and `document.viewed` audit logging
+- Admin verification queue (`approve` / `reject` with reason / resubmit) and verified badge
+- Orthogonal vendor suspension (`vendor_profiles.operational_status`: `active` | `suspended`), never overwriting `verification_status` or affecting client capabilities
+- Portfolio gallery, vendor profile settings, public preview, and slug-bound public profile
+
+**Migrations:** `vendor_profiles`, `vendor_documents`, `audit_logs` (moved up from Phase 6 so NID reads and verification decisions are logged from day one), `vendor_service_areas`, `portfolio_items`
+
+**Backend work**
+1. `VerificationStatus`, `OperationalStatus`, and `DocumentType` enums + `VendorProfile` (`canAcceptBookings()`, `approved()`, `operational()` scopes)
+2. `EnsureHasVendorProfile` middleware + `routes/vendor.php` onboarding vs workspace split
+3. `VendorOnboardingService`, `VendorVerificationService`, and `VendorSuspensionService`
+4. `AuditLogService::record()` + `VendorDocumentPolicy` (owner or `verify-vendors` permission; every download logs `document.viewed`)
+5. `PortfolioItemPolicy` + `Public\VendorProfileController` (`{vendor:slug}`) + `VendorSeeder`
+
+**Frontend work:** pages 6, 46–48, 51, 52, 60, 66, 67, 69, 73, 74
+
+**Tests**
+- `staff` blocked from creating `vendor_profiles` via `DomainGuard`
+- Unverified/suspended vendor cannot accept bookings; vendor suspension leaves client capabilities and `verification_status` intact
+- Other customers/vendors get 403 downloading private vendor documents; owner and admin succeed and write `document.viewed`
+- Rejected vendor sees reason and can resubmit; support agent gets 403 on verification approve/reject
+
+**Done when**
+1. Marketplace user completes Phase 2 onboarding on mobile and reaches `pending` review
+2. Admin views documents from private disk and approves/rejects with audit trail
+3. Rejected vendor can resubmit; approved vendor shows verified badge
+4. Suspending a vendor pauses vendor operations without affecting client capabilities
 
 ## 7. Phase 3 — Service Catalog
 
@@ -161,7 +189,7 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 - Phase 4 sorts: relevance, price, distance, and most booked
 - Map view, featured vendor section, favorites; top-rated vendors are added in Phase 7
 
-**Migrations:** `favorites`, fulltext index on `services`
+**Migrations:** `favorites` (MySQL FULLTEXT index on `services(title, description)` ships with `services` in Phase 3)
 
 **Backend work**
 1. `SearchService`: query builder with composable filters, all state from the URL
@@ -243,28 +271,28 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 
 ## 10. Phase 6 — Payments
 
-**Goal:** sandbox money moves; customers pay once the vendor accepts the booking (uniformly across fixed/hourly/quote pricing) and vendors are settled after the job is validated. (Exact payment-timing policy is locked as of this revision — see §PAY-03 — though gateway/settlement mechanics remain open to discussion during the build.)
+**Goal:** Platform-managed merchant collection: SSLCommerz collects centrally into the platform account; vendor accepts first (locking final price), customer pays upfront, arrival OTP + proof + 48h auto-verify confirm completion, and vendors receive scheduled payouts net of commission after `payout_hold_days`. Full architecture: `.planning/PAYMENT-LIFECYCLE-DESIGN.md`.
 
 **Deliverables**
-- SSLCommerz hosted checkout, verified callback
-- Payment collected after vendor acceptance, before the vendor is notified to start work — same rule for every pricing model, so there is no fixed/hourly asymmetry
-- Completion validation, commission deduction, vendor settlement, invoice PDF
-- Refunds, payout ledger, audit trail
-- Platform settings for fees and policy windows
+- SSLCommerz hosted checkout, IPN `verify_sign` + Order Validation API + `sslcommerz:reconcile`
+- Payment collected after vendor acceptance (`awaiting_payment` → `confirmed`), before vendor is notified to start (uniform across fixed/hourly/quote); unpaid `awaiting_payment` bookings auto-expire with a 5-min grace buffer; `duplicate_captured` / `captured_after_expiry` auto-refund
+- On-site scope changes via `booking_change_orders` (max 1 pending, auto-expired) + supplemental gateway payment
+- Completion verification (6-digit Arrival OTP + `photo_fallback`, proof photos, 48h confirm/auto-verify), commission snapshot (`amount` vs `store_amount` + `gateway_fee`), immutable sequential invoice PDF + linked `credit_notes`
+- Async outbox refunds (`refund_pending → refund_processing → refund_succeeded|refund_failed`), proportional commission reversals, chargeback clawbacks, signed `vendor_ledger_entries` (negative carry-forward), `vendor_payout_accounts` (OTP + 48h cooling), risk-tiered holds (3/7/14d), maker-checker batches, immutable `payment_events` + `audit_logs`
+- Platform settings for fees, risk-tier holds, maker-checker thresholds, and policy windows
 
-**Migrations:** `platform_settings`, `payments`, `invoices`, `vendor_payouts`, `payout_items` (`audit_logs` already exists — created in Phase 2)
+**Migrations:** `platform_settings`, `payments`, `payment_events`, `vendor_ledger_entries`, `booking_change_orders`, `invoices`, `credit_notes`, `vendor_payout_accounts`, `vendor_payouts`, `payout_items` (`audit_logs` already exists — created in Phase 2)
 
 **Backend work**
-1. `PaymentGateway` interface + `SslcommerzGateway` (initiate, verify callback, refund call)
-2. `PaymentService`: initiate with idempotency key, handle success/fail/cancel returns
-3. Callback verification: signature/hash check, amount match, idempotent replay handling
-4. `SettlementService`: on validated completion, deduct commission and credit the vendor's share to the payout ledger
-5. `CommissionCalculator` reading `commission_rate` and storing the fee on the payment
-6. `InvoiceService` with a unique number series via `mccarlosen/laravel-mpdf` (per D8, `useOTL => 0xFF` for Bangla)
-7. `RefundService`: full/partial, links to the original payment, updates invoice
-8. `PayoutService`: period aggregation, adjustments for refunds, mark-paid
-9. `AuditLogger` service used by every payment transition
-10. Settings service with typed reads and caching
+1. `PaymentGatewayDriver` interface + `SslCommerzSandboxDriver` (initiate, raw-POST `verify_sign`, Order Validation API with `store_amount`/`gateway_fee`, Transaction Query API, async Refund API)
+2. `PaymentService`: idempotent initiate (`lockForUpdate`, server-derived amount), verified IPN handling, `payment_events` logging, `duplicate_captured` / `captured_after_expiry` auto-refunds, supplemental change-order charges
+3. `sslcommerz:reconcile`, `bookings:expire-unpaid` (+5m grace), `bookings:auto-verify-completion`, `change-orders:expire`, and `refunds:poll-processing` scheduled commands (all `withoutOverlapping()`)
+4. `SettlementService` + `PayoutRailDriver` (`SimulatedLedgerPayoutDriver` in v1): signed `vendor_ledger_entries` (negative carry-forward), risk-tiered holds (3/7/14d), weekly batch aggregation, `held_compliance` freeze, maker-checker approval
+5. `CommissionCalculator` reading `commission_rate` and snapshotting `commission_rate_snapshot` / `platform_fee` on capture; proportional commission reversal on partial refunds
+6. `InvoiceService` (`invoices` + `credit_notes`) with unique sequential number series via `mccarlosen/laravel-mpdf` (per D8, `useOTL => 0xFF` for Bangla), queued `afterCommit()`
+7. `PaymentService` / `RefundService`: async outbox full/partial refunds (`refund_pending → refund_processing → refund_succeeded|refund_failed`) linked via `parent_payment_id` and `bank_tran_id`, booking-aggregate across `full` + `supplemental`, maker-checker approval above `payout_approval_threshold`
+8. `AuditLogService` recording every payment, refund, change-order, ledger adjustment, and payout transition
+9. Settings service with typed reads and caching (`commission_rate`, `platform_vat_rate`, `cancellation_window_hours`, `payment_window_hours`, `completion_window_hours`, `late_cancel_fee_pct`, `visit_fee_amount`, `no_show_grace_minutes`, `payout_hold_days`, `new_vendor_payout_hold_days`, `high_value_hold_threshold`, `high_value_hold_days`, `payout_approval_threshold`)
 
 **Frontend work:** pages 31, 32, 65, 83–85; price breakdown, refund dialog
 
@@ -426,8 +454,8 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 **Goal:** the product reads naturally in Bangla and English, and vendors can see and export earnings.
 
 **Deliverables**
-- English + Bangla translation files, persisted locale, locale-aware formatting
-- Localized SMS and invoice PDFs
+- Single `lang/bn.json` translation file (English strings already wrapped in `__('English text')` from Phases 1–9), persisted locale, locale-aware formatting
+- Localized SMS and invoice PDFs using `__('English text', [...])`
 - Vendor analytics dashboard with date range
 - CSV and PDF exports
 - View tracking and daily aggregates
@@ -436,9 +464,9 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 
 **Backend work**
 1. Locale middleware + `SetLocale` from user preference, fallback to app default (per D7)
-2. Extract all strings into `lang/en/*.php` and `lang/bn/*.php`
-3. Formatting helpers: poisha → locale currency, dates, numbers
-4. Localized mail/SMS templates and invoice rendering
+2. Add Bangla translations in a single `lang/bn.json` file (no `lang/en/*.php` files; English strings fall back automatically when missing)
+3. Formatting helpers (`LocaleService`): poisha → locale currency, dates, numbers
+4. Ensure mail/SMS templates and invoice rendering pass the recipient's locale to `__('...', [...])`
 5. `VendorAnalyticsService`: earnings, volume, rating trend, views by range
 6. `AggregateVendorStats` job filling `vendor_daily_stats`
 7. View recorder with self-view exclusion and guest IP hashing
@@ -460,11 +488,24 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 4. Dashboard shows all four metrics for a range
 5. Exports match on-screen numbers
 
-**Risks:** translation drift (extract once, lint for missing keys); Bangla font rendering in PDFs (embed a font with conjunct support); analytics performance (pre-aggregate, never scan bookings live).
+**Risks:** incomplete `lang/bn.json` entries (safe — untranslated strings fall back to English automatically); Bangla font rendering in PDFs (embed a font with conjunct support); analytics performance (pre-aggregate, never scan bookings live).
 
 ---
 
 ## 15. Cross-cutting plan
+
+### Localization convention (from Phase 1 onward)
+- **Inline English keys:** Write every user-facing English string with Laravel's JSON translation helper from day one: `{{ __('English text') }}` in Blade views, and `__('English text', ['name' => $name])` in controllers, SMS templates, mail, and invoices.
+- **Single translation file:** Do not create `lang/en/*.php` or nested key files like `lang/{en,bn}/{app,sms,invoice}.php`. English is the source string and automatic fallback; Bangla translations live in a single `lang/bn.json` file added in Phase 10 (and expanded incrementally whenever needed).
+- **No extraction sprint or key linting:** Avoid late string extraction and key-sync scripts; missing keys in `lang/bn.json` degrade cleanly to English.
+
+### Dual-role marketplace lifecycle (no duplicate accounts)
+- **Single identity:** Every `marketplace` account can both **book services (client)** and **offer services (vendor)** using the same `email`, `phone`, and `password`. Unique constraints on normalized lowercase `email` and E.164 `phone` (`+8801XXXXXXXXX`) prevent duplicates cleanly.
+- **Client → Vendor transition:** An authenticated client clicks **"Become a Vendor"** (or visits `/register/vendor`) → routed to `GET /vendor/onboarding/business` → creates their single `vendor_profiles` row (no second signup, no new credentials). Phone verification (`phone_verified_at`) is required before submitting verification for admin review.
+- **Vendor → Client usage:** A vendor simply uses `/customer/*`, search, booking, favorites, and reviews via the navigation switcher in `RoleNav`/`AppHeader`. No session "active role" flag is stored.
+- **Vendor suspension isolation:** `vendor_profiles.operational_status = suspended` pauses vendor operations and search visibility only; client capabilities remain unaffected. Account-level `users.status = suspended|banned` blocks both immediately and invalidates active sessions on ban.
+- **Staff isolation:** `account_type = staff` accounts cannot create `vendor_profiles` or access `/customer/*` or `/vendor/*`. Staff who want to use the marketplace personally must register a separate personal `marketplace` account.
+- **Anti-self-dealing:** `DomainGuard::assertNotSelfDealing()` blocks self-booking and self-reviewing; `FavoriteController` blocks self-favoriting; public vendor profile replaces Book/Favorite CTAs with a "Manage your profile" banner for the owning user; `vendor_views` ignores self-views.
 
 ### Authorization matrix
 
@@ -488,17 +529,17 @@ This document is the reviewable summary. All 10 phases now have executable `PLAN
 - Every amount-changing action writes an audit row.
 
 ### Storage rules
-- `public` disk: avatars, portfolio images.
-- `private` disk: vendor documents, review photos, invoices, chat attachments.
+- `public` disk: avatars, vendor photos, portfolio images.
+- `private` disk: vendor documents, review photos, invoices, credit notes, change-order evidence photos, chat attachments.
 - Private files served only through authorized controller routes or short-lived signed URLs.
 
 ### Queue rules
-- Emails, SMS, invoice generation, aggregate recomputation, reminders, and AI training run on the queue.
+- Emails, SMS, invoice/credit-note PDF generation, aggregate recomputation, reminders, and AI training run on the queue.
 - A failed job never rolls back the user action; it retries and logs.
-- Scheduler entries: reminders (every 5 min), nightly stats, payout period close.
+- Scheduler entries (all `withoutOverlapping()`): `sslcommerz:reconcile` (every 15m), `bookings:expire-unpaid` (every 15m, +5m grace), `refunds:poll-processing` (every 30m), `bookings:auto-verify-completion` (hourly), `change-orders:expire` (hourly), booking reminders (hourly, idempotent), `ai:compute-stats` & `analytics:aggregate-daily` (nightly), `payouts:aggregate-weekly` (weekly).
 
 ### Rate limits
-`login` 5/min/IP · `register` 3/min/IP · `otp-send` 3/10min/phone · `otp-verify` 5/10min/phone · `search` 60/min · `review-create` 3/day/user · `message-send` 30/min/user.
+`login` 5/min/IP · `register` 3/min/IP · `two-factor` (Fortify default) · `otp-send` 3/10min/phone · `otp-verify` 5/10min/phone · `search` 60/min · `review-create` 3/day/user · `message-send` 30/min/user.
 
 ### Testing strategy
 - Feature tests are the default; unit tests only for pure services (policy math, slot generation, NDCG).
@@ -540,4 +581,4 @@ The execution order is strictly 1 → 10, matching the roadmap; Phase 10 depends
 
 ---
 
-*Plan authored 2026-12-14. Updated 2026-12-15 to use server-rendered Blade templates, plain HTML/CSS, Tailwind 4, and minimal vanilla JS (no Inertia/Vue). No code written.*
+*Plan authored 2026-12-14. Last updated 2026-12-23 — synced counts (123 requirements, 42 domain tables + `users`), hardened Phase 6 payment lifecycle, and aligned with `DATA-MODEL.md` / `PAYMENT-LIFECYCLE-DESIGN.md`. No code written.*

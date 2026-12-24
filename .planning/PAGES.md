@@ -6,7 +6,13 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 - **5-file route split** (wired via `withRouting(then: ...)` in `bootstrap/app.php`):
   - `routes/web.php` — Public pages, app-owned auth (`/register`, `/register/vendor`, `/verify-phone`, `/two-factor/setup`), `/home` dispatcher, and shared cross-role routes (`POST /search/click`, `POST /reports`, `POST /locale`, `GET /media/*`, and CSRF-exempt `POST /webhooks/sslcommerz/*`).
   - `routes/customer.php` — `prefix('customer')->name('customer.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:marketplace']`.
-  - `routes/vendor.php` — `prefix('vendor')->name('vendor.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:marketplace']` (controllers/policies scope to the owning `vendor_profiles` row).
+  - `routes/vendor.php` — `prefix('vendor')->name('vendor.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:marketplace']`. Split internally into two sub-groups:
+    - **Onboarding group** (`/onboarding/business`, `/onboarding/area`, `/onboarding/documents`, `/onboarding/review`) — accessible to *any* active verified `marketplace` user (supports both new vendor-path signups and existing clients clicking "Become a Vendor").
+    - **Workspace group** (`/`, `/bookings/*`, `/services/*`, `/availability`, `/portfolio`, `/reviews`, `/messages/*`, `/earnings`, `/payouts`, `/verification`, `/preview`, `/disputes/*`, `/settings/*`) — guarded by `has_vendor_profile` (`EnsureHasVendorProfile`), which redirects users without a `vendor_profiles` row to `vendor.onboarding.business`.
+- **Dual-role UX navigation (no session "active mode" state):** Authorization never depends on a session mode flag. `RoleNav` / `AppHeader` simply show:
+  - For a `marketplace` user **with** a `vendor_profiles` row: links to switch between **Customer view** (`/customer`) and **Vendor studio** (`/vendor`).
+  - For a `marketplace` user **without** a `vendor_profiles` row: a **"Become a Vendor"** CTA linking to `/vendor/onboarding/business`.
+  - If an already-authenticated `marketplace` user visits `GET /register/vendor`, redirect them straight to `/vendor/onboarding/business` (or `/vendor` if they already have a `vendor_profiles` row) rather than `/home`.
   - `routes/support.php` — `prefix('support')->name('support.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:staff', 'staff_2fa', 'role:support|admin']` (pipe is OR in Spatie; comma is guard separator).
   - `routes/admin.php` — `prefix('admin')->name('admin.')`, middleware `['web', 'auth', 'verified', 'account_active', 'account_type:staff', 'staff_2fa', 'role:admin']`.
 - Inside prefixed route files (`customer.php`, `vendor.php`, `support.php`, `admin.php`), **never repeat the prefix or name prefix** (e.g. write `Route::get('/', ...)->name('dashboard')`, not `Route::get('/customer', ...)->name('customer.dashboard')`). Always declare static paths (`/services/create`, `/verifications/documents/{document}`) before parameterized paths (`/services/{service}`, `/verifications/{vendor}`).
@@ -29,7 +35,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 3 | All Categories | `GET /categories` | 3 | Full category tree with vendor counts |
 | 4 | Category Detail | `GET /categories/{category:slug}` | 3 | Subcategories, filtered vendor/service list, sort control |
 | 5 | Search Results | `GET /search` | 4/5/7 | Phase 4: keyword, category/area/price filters, relevance/price/distance/most-booked sort, map toggle, pagination. Phase 5 adds real availability filtering; Phase 7 adds published-rating filter/sort |
-| 6 | Vendor Public Profile | `GET /vendors/{vendor:slug}` | 2/4/5/7 | Phase 2 profile and verification; Phase 4 services/portfolio; Phase 5 actual availability; Phase 7 published reviews and rating summary; sticky book button |
+| 6 | Vendor Public Profile | `GET /vendors/{vendor:slug}` | 2/4/5/7 | Phase 2 profile and verification; Phase 4 services/portfolio; Phase 5 actual availability; Phase 7 published reviews and rating summary; sticky book button (replaced by "Manage your profile" banner when viewer owns the profile) |
 | 7 | About | `GET /about` | 1 | Company story, service area |
 | 8 | Contact | `GET /contact` | 1 | Contact form (rate-limited), support email/phone |
 | 9 | FAQ | `GET /faq` | 1 | Accordion, customer + vendor sections |
@@ -38,7 +44,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 12 | Cancellation Policy | `GET /cancellation-policy` | 5 | Policy windows and refund rules. Phase 5 ships this with a hardcoded 24h default (`CancellationPolicyService`); it only becomes driven by `platform_settings` once Phase 6 adds that table |
 | 13 | Login | `GET/POST /login` | 1 | Email/password, remember me, forgot link |
 | 14 | Register (Customer) | `GET/POST /register` | 1 | Name, email, phone, password, terms checkbox |
-| 15 | Register (Vendor) | `GET/POST /register/vendor` | 1 | Same account fields as customer; after email verification lands in the vendor area, where business details are collected during Phase 2 onboarding |
+| 15 | Register (Vendor) | `GET/POST /register/vendor` | 1 | Same account fields as customer; after email verification lands in the vendor area, where business details are collected during Phase 2 onboarding. Authenticated `marketplace` users hitting `GET /register/vendor` redirect directly to `/vendor/onboarding/business` (or `/vendor` if already a vendor) |
 | 16 | Forgot Password | `GET/POST /forgot-password` | 1 | Email form + sent confirmation |
 | 17 | Reset Password | `GET/POST /reset-password/{token}` | 1 | New password + confirmation |
 | 18 | Verify Email Notice | `GET /verify-email` | 1 | Resend link, change email |
@@ -55,7 +61,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 24 | Booking Wizard — Slot Picker | `GET /customer/bookings/create/{service}` | 5 | Calendar of real availability, duration-aware slots, notes |
 | 25 | Booking Created | `GET /customer/bookings/{booking}` | 5 | Request summary, awaiting vendor state, timeline |
 | 26 | My Bookings | `GET /customer/bookings` | 5 | Tabs: upcoming / completed / cancelled, filters, search |
-| 27 | Booking Detail | `GET /customer/bookings/{booking}` | 5 | Timeline, vendor card, address, price breakdown, chat entry, invoice, review CTA, cancel/reschedule |
+| 27 | Booking Detail | `GET /customer/bookings/{booking}` | 5/6 | Timeline, vendor card, address, price breakdown, `awaiting_payment` pay CTA, 6-digit Arrival OTP display, pending Change Order approve/reject, completion confirm/dispute (48h window), chat entry, invoice/credit notes, review CTA, cancel/reschedule |
 | 28 | Reschedule Booking | `GET/POST /customer/bookings/{booking}/reschedule` | 5 | Alternative slots, policy warning, confirmation |
 | 29 | Cancel Booking | `POST /customer/bookings/{booking}/cancel` | 5 | Reason select, refund preview from policy |
 | 30 | Accept/Reject Proposed Time | `POST /customer/bookings/{booking}/proposal/{proposal}` | 5 | Inline confirm dialog on booking detail |
@@ -87,8 +93,8 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 51 | Onboarding — Review & Submit | `GET/POST /vendor/onboarding/review` | 2 | Summary, completeness checks, submit for verification |
 | 52 | Verification Status | `GET /vendor/verification` | 2 | Pending / approved / rejected + reasons + resubmit |
 | 53 | Vendor Dashboard | `GET /vendor` | 5 | Today's appointments, pending requests, earnings snapshot, rating trend, profile views |
-| 54 | Booking Inbox | `GET /vendor/bookings` | 5 | Tabs: requested / confirmed / in progress / completed / cancelled |
-| 55 | Booking Detail | `GET /vendor/bookings/{booking}` | 5 | Customer info, address, timeline, accept/decline/propose, start/complete, chat |
+| 54 | Booking Inbox | `GET /vendor/bookings` | 5 | Tabs: requested / awaiting payment / confirmed / in progress / completion pending / completed / disputed / cancelled |
+| 55 | Booking Detail | `GET /vendor/bookings/{booking}` | 5/6 | Customer info, address, timeline, accept (locks price) / decline / propose, Arrival OTP verify (or photo fallback), Change Order submit, submit completion + proof photos, chat |
 | 56 | Availability | `GET/POST /vendor/availability` | 5 | Weekly windows, blocked ranges, override single date |
 | 57 | Services | `GET /vendor/services` | 3 | List with price, status, bookings count |
 | 58 | Create Service | `GET/POST /vendor/services/create` | 3 | Category, pricing model, duration, add-ons |
@@ -98,7 +104,7 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 62 | Messages | `GET /vendor/messages` | 7 | Same as customer, vendor side |
 | 63 | Message Thread | `GET /vendor/messages/{booking}` | 7 | Chat |
 | 64 | Earnings | `GET /vendor/earnings` | 10 | Date range, earnings chart, booking volume, rating trend, CSV/PDF export |
-| 65 | Payouts | `GET /vendor/payouts` | 6 | Ledger: period, gross, commission, net, status |
+| 65 | Payouts | `GET /vendor/payouts` | 6 | Signed `vendor_ledger_entries` (credits, fees, holds, negative carry-forward), payout batch history, and `vendor_payout_accounts` management (password + Phone OTP + 48h cooling) |
 | 66 | Profile Settings | `GET/PUT /vendor/settings/profile` | 2 | Public profile fields, service area |
 | 67 | Documents | `GET/POST /vendor/settings/documents` | 2 | Verification docs + re-upload after rejection |
 | 68 | Notification Preferences | `GET/PUT /vendor/settings/notifications` | 7 | Email/SMS toggles |
@@ -121,12 +127,12 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 80 | Services | `GET /admin/services` | 3 | Browse all vendor services, deactivate policy violations |
 | 81 | Bookings | `GET /admin/bookings` | 8 | Filters: status, date, vendor, customer, payment state |
 | 82 | Booking Detail | `GET /admin/bookings/{booking}` | 8 | Full record: timeline, payments, chat (supervised), dispute link |
-| 83 | Payments | `GET /admin/payments` | 6 | Ledger with gateway refs, status, fees, refund action |
-| 84 | Payment Detail | `GET /admin/payments/{payment}` | 6 | Gateway payload, invoice link, refund form |
-| 85 | Payouts | `GET /admin/payouts` | 6 | Periods, per-vendor net, mark paid |
+| 83 | Payments | `GET /admin/payments` | 6 | Ledger with gateway refs, `amount` vs `store_amount`/`gateway_fee`, `refund_status`, change orders, and maker-checker queue |
+| 84 | Payment Detail | `GET /admin/payments/{payment}` | 6 | `payment_events` timeline, invoice/credit-note links, re-verify button, async refund form, maker-checker approval above threshold |
+| 85 | Payouts | `GET /admin/payouts` | 6 | Weekly batches, `awaiting_approval` (maker-checker), `held_compliance` freeze, per-vendor net & carry-forward deficit, mark paid |
 | 86 | Review Moderation | `GET /admin/reviews` | 7 | Queue, flagged/pending/published tabs, publish/hide/delete with reason |
 | 87 | Disputes | `GET /admin/disputes` | 8 | Open/resolved, age, amount at stake |
-| 88 | Dispute Detail | `GET /admin/disputes/{dispute}` | 8 | Booking + chat log + payment side by side, resolution form + refund |
+| 88 | Dispute Detail | `GET /admin/disputes/{dispute}` | 8 | Booking + Arrival OTP log + change orders + completion proof + chat log + payment/ledger side by side, resolution form + refund |
 | 89 | Content Reports | `GET /admin/reports` | 8 | Reports on reviews/messages/profiles, dismiss or act |
 | 90 | Audit Log | `GET /admin/audit-log` | 8 | Filterable append-only log: actor, action, subject, before/after |
 | 91 | Platform Settings | `GET/PUT /admin/settings` | 8 | Commission %, cancellation window, reminder lead time, SMS/email toggles |
@@ -153,6 +159,18 @@ Every screen in v1, grouped by audience. Phase column = the roadmap phase that b
 | 102 | Maintenance (503) | — | 1 | Static, served from `resources/views/errors/503.blade.php` |
 
 ---
+
+## Shared / Cross-Role, Media & Webhook Endpoints (non-screen routes in `routes/web.php`)
+
+| Endpoint | Phase | Middleware / Auth | Purpose |
+|----------|-------|-------------------|---------|
+| `POST /webhooks/sslcommerz/*` | 6 | CSRF-exempt + `verify_sign` + Order Validation API | Gateway IPN, success/fail/cancel callbacks |
+| `GET /media/invoices/{invoice}/download` | 6 | `auth`, `account_active`, `InvoicePolicy` | Authorized private PDF invoice download |
+| `GET /media/credit-notes/{creditNote}/download` | 6 | `auth`, `account_active`, `InvoicePolicy` | Authorized private PDF credit note download |
+| `GET /media/reviews/{review}/{index}` | 7 | `auth`, `account_active`, `ReviewPolicy` | Authorized private review photo stream |
+| `GET /media/messages/{message}/attachment` | 7 | `auth`, `account_active`, `MessagePolicy` | Authorized private chat attachment download |
+| `POST /reports` | 8 | `auth`, `account_active`, throttled | Content report submission (`review`, `message`, `vendor_profile`) |
+| `POST /search/click` | 9 | `throttle:search` | Search click attribution for AI evaluation |
 
 ## Route totals
 

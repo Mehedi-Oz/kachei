@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Kachei — Client & Vendor dashboard
+
+   The dashboard adopts the landing page palette and type system:
+   Alabaster canvas, white surfaces, soft sage panels, deep emerald teal,
+   and a single warm amber accent. Everything here is scoped to
+   body[data-page='dashboard'] so other surfaces keep their own tokens.
+   ========================================================================== */
+
+body[data-page='dashboard'] {
+    --font-sans: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-headline: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-title: 'Manrope', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-label: 'Inter', 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-bangla: 'Hind Siliguri', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* Landing palette — Alabaster canvas, white surface, soft sage, emerald, amber */
+    --color-canvas: #FAF9F6;
+    --color-bg: #F6F8F7;
+    --color-warm: #F2F6F5;
+    --color-on-warm: #0F172A;
+    --color-soft: #F2F6F5;
+    --color-on-soft: #0F172A;
+    --color-border: #E2E8E6;
+    --color-border-warm: #D5E1DE;
+    --color-border-input: #94A3B8;
+    --color-ink: #0F172A;
+    --color-body: #475569;
+
+    --color-surface: #FFFFFF;
+    --color-on-surface: #0F172A;
+    --color-primary: #0F766E;
+    --color-on-primary: #FFFFFF;
+    --color-primary-hover: #0D645D;
+    --color-primary-dark: #0B3B36;
+    --color-on-primary-dark: #FFFFFF;
+    --color-focus: #0D9488;
+    --color-mint-50: #F0FDFA;
+    --color-on-mint-50: #0F766E;
+    --color-mint-100: #CCFBF1;
+    --color-on-mint-100: #0F172A;
+    --color-mint-200: #99F6E4;
+    --color-muted: #64748B;
+    --color-success: #15803D;
+    --color-on-success: #FFFFFF;
+
+    --color-saffron: #F59E0B;
+    --color-on-saffron: #1C1917;
+    --color-saffron-hover: #FBBF24;
+    --color-saffron-active: #D97706;
+    --color-saffron-tint: #FEF3C7;
+
+    --color-error: #B91C1C;
+    --color-on-error: #FFFFFF;
+
+    /* Restore Tailwind spacing that the shared Sand & Sage scale overrides */
+    --spacing-5: 20px;
+    --spacing-6: 24px;
+    --spacing-8: 32px;
+    --spacing-10: 40px;
+
+    /* Landing type ramp so dashboard utility classes keep the same rhythm */
+    --text-headline-lg: 48px;
+    --text-headline-lg--line-height: 54px;
+    --text-headline-lg--letter-spacing: -0.5px;
+    --text-headline-lg--font-weight: 800;
+    --text-headline-lg-mobile: 32px;
+    --text-headline-lg-mobile--line-height: 38px;
+    --text-headline-lg-mobile--letter-spacing: -0.25px;
+    --text-headline-lg-mobile--font-weight: 800;
+    --text-headline-md: 44px;
+    --text-headline-md--line-height: 50px;
+    --text-headline-md--letter-spacing: -0.5px;
+    --text-headline-md--font-weight: 800;
+    --text-headline-md-mobile: 30px;
+    --text-headline-md-mobile--line-height: 36px;
+    --text-headline-md-mobile--letter-spacing: -0.25px;
+    --text-headline-md-mobile--font-weight: 800;
+    --text-headline-sm: 28px;
+    --text-headline-sm--line-height: 34px;
+    --text-headline-sm--letter-spacing: -0.25px;
+    --text-headline-sm--font-weight: 800;
+    --text-title-lg: 20px;
+    --text-title-lg--line-height: 28px;
+    --text-title-lg--font-weight: 700;
+    --text-title-md: 18px;
+    --text-title-md--line-height: 26px;
+    --text-title-md--font-weight: 600;
+    --text-body-lg: 18px;
+    --text-body-lg--line-height: 28px;
+    --text-body-md: 16px;
+    --text-body-md--line-height: 26px;
+    --text-body-sm: 14px;
+    --text-body-sm--line-height: 22px;
+    --text-label-lg: 16px;
+    --text-label-lg--line-height: 20px;
+    --text-label-lg--font-weight: 600;
+    --text-label-md: 14px;
+    --text-label-md--line-height: 18px;
+    --text-label-md--letter-spacing: 0;
+    --text-label-md--font-weight: 600;
+    --text-label-sm: 12px;
+    --text-label-sm--line-height: 16px;
+    --text-label-sm--letter-spacing: 0;
+    --text-label-sm--font-weight: 600;
+
+    /* Landing shape */
+    --radius-lg: 8px;
+    --radius-panel: 32px;
+    --radius-panel-sm: 24px;
+    --radius-card: 16px;
+    --radius-control: 12px;
+
+    background-color: var(--color-canvas);
+    background-image: linear-gradient(180deg, #F1F7F5 0%, #FAF9F6 280px);
+    background-repeat: no-repeat;
+    color: var(--color-ink);
+}
+
+/* Dashboard header echoes the landing page's floating emerald pill. */
+body[data-page='dashboard'] .dashboard-navbar {
+    background-color: #0B3B36;
+    background-image:
+        radial-gradient(ellipse 65% 100% at 18% 0%, rgb(20 184 166 / 0.2), transparent 62%),
+        linear-gradient(160deg, #0D4A43 0%, #0B3B36 58%, #072A27 100%);
+    border: 1px solid rgb(255 255 255 / 0.1);
+    box-shadow:
+        0 14px 34px rgb(7 42 39 / 0.18),
+        inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+/* Language toggle sits on the dark emerald bar, so the active pill is white
+   rather than the shared neutral surface treatment toggled by app.js. */
+body[data-page='dashboard'] .dashboard-lang [data-lang-btn] {
+    border: 0;
+    background: transparent;
+    color: rgb(255 255 255 / 0.72);
+    cursor: pointer;
+}
+
+body[data-page='dashboard'] .dashboard-lang [data-lang-btn]:hover {
+    color: #FFFFFF;
+}
+
+body[data-page='dashboard'] .dashboard-lang [data-lang-btn][aria-pressed='true'] {
+    background: #FFFFFF;
+    color: var(--color-primary-dark);
+    box-shadow: 0 2px 6px rgb(7 42 39 / 0.3);
+}
+
+body[data-page='dashboard'] .dashboard-chevron {
+    transition: transform 180ms ease;
+}
+
+body[data-page='dashboard'] #account-menu-btn[aria-expanded='true'] .dashboard-chevron {
+    transform: rotate(180deg);
+}
+
+/* Panel reveal keeps section switches calm and brief. */
+body[data-page='dashboard'] [data-dashboard-panel]:not([hidden]) {
+    animation: dashboardPanelIn 280ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+@keyframes dashboardPanelIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body[data-page='dashboard'] [data-dashboard-panel]:not([hidden]) {
+        animation: none;
+    }
+
+    body[data-page='dashboard'] .dashboard-chevron {
+        transition: none;
+    }
+}
+
+/* Sidebar navigation */
+.dashboard-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--color-body);
+    font-family: var(--font-label);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 150ms ease,
+        color 150ms ease,
+        box-shadow 150ms ease;
+}
+
+.dashboard-nav-item:hover {
+    background: var(--color-soft);
+    color: var(--color-ink);
+}
+
+.dashboard-nav-item:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+}
+
+.dashboard-nav-item[aria-current='page'] {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    box-shadow: 0 10px 24px rgb(15 118 110 / 0.22);
+}
+
+.dashboard-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 11px;
+    background: var(--color-soft);
+    color: var(--color-primary);
+    transition:
+        background-color 150ms ease,
+        color 150ms ease;
+}
+
+.dashboard-nav-item[aria-current='page'] .dashboard-nav-icon {
+    background: rgb(255 255 255 / 0.16);
+    color: #FFFFFF;
+}
+
+.dashboard-nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    margin-left: auto;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--color-saffron-tint);
+    color: #92400E;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.dashboard-nav-item[aria-current='page'] .dashboard-nav-badge {
+    background: rgb(255 255 255 / 0.18);
+    color: #FFFFFF;
+}
+
+/* Mobile bottom tabs */
+.dashboard-tab {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 5px 2px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-muted);
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    transition:
+        color 150ms ease,
+        background-color 150ms ease;
+}
+
+.dashboard-tab:hover {
+    color: var(--color-ink);
+}
+
+.dashboard-tab:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+}
+
+.dashboard-tab[aria-current='page'] {
+    color: var(--color-primary);
+    background: var(--color-mint-50);
+}
+
+.dashboard-tab-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 999px;
+    transition: background-color 150ms ease;
+}
+
+.dashboard-tab[aria-current='page'] .dashboard-tab-icon {
+    background: var(--color-mint-100);
+}
+
+/* Bangla line-height adjustments for the dashboard surface */
+html[lang='bn'] body[data-page='dashboard'] :is(h1, h2, h3) {
+    line-height: 1.35;
+}
+
+html[lang='bn'] body[data-page='dashboard'] .font-body {
+    line-height: 1.65;
+}

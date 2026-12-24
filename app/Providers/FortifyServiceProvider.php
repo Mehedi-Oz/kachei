@@ -27,11 +27,12 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        Fortify::loginView('client-vendor.auth.login');
-        Fortify::registerView('client-vendor.auth.register');
-        Fortify::requestPasswordResetLinkView('client-vendor.auth.forgot-password');
-        Fortify::resetPasswordView('client-vendor.auth.reset-password');
-        Fortify::verifyEmailView('client-vendor.auth.verify-email');
+        Fortify::loginView('auth.login');
+        Fortify::requestPasswordResetLinkView('auth.forgot-password');
+        Fortify::resetPasswordView('auth.reset-password');
+        Fortify::verifyEmailView('auth.verify-email');
+        Fortify::twoFactorChallengeView('auth.two-factor-challenge');
+        Fortify::confirmPasswordView('auth.confirm-password');
 
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by(app(LoginRateLimiter::class)->throttleKeyFor($request));

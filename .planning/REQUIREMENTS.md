@@ -1,7 +1,7 @@
 # Requirements: Kachei
 
 **Defined:** 2026-12-14
-**Core Value:** A customer can book a verified professional and know their money is protected until the job is done.
+**Core Value:** A customer can book a verified professional, pay upfront once accepted, and know the vendor is only paid once the work is confirmed done.
 
 ## v1 Requirements
 
@@ -12,28 +12,30 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 - [ ] **PLAT-01**: Blade templates + Tailwind 4 are wired into the Laravel app; a server-rendered page loads its compiled CSS without a Vite manifest error
 - [ ] **PLAT-02**: A single Blade app shell exists (layout, header, role-aware navigation, flash messages, validation error display) reused by every page
 - [ ] **PLAT-03**: A reusable Blade UI component set exists (button, input, select, modal, table, badge, empty state, pagination) used consistently across screens
-- [ ] **PLAT-04**: Route groups are separated per role (`customer`, `vendor`, `admin`, `support`) with middleware applied at the group level
-- [ ] **PLAT-05**: `php artisan db:seed` provisions the four role accounts in Phase 1 and gains representative domain data as its tables ship: 3 categories in Phase 3 and at least 2 approved vendors with services after Phase 3
+- [ ] **PLAT-04**: Route groups are separated by surface: `customer` and `vendor` require `account_type:marketplace` (with `vendor` workspace routes additionally requiring a `vendor_profiles` row via `has_vendor_profile`, leaving `/vendor/onboarding/*` open to clients becoming vendors); `support` and `admin` require `account_type:staff`, `staff_2fa`, and Spatie role (`support|admin` / `admin`)
+- [ ] **PLAT-05**: `php artisan db:seed` provisions the 4 demo accounts in Phase 1 (2 `staff`: `admin`/`support`; 2 `marketplace`: client-only + vendor-path) and gains representative domain data as its tables ship: 3 categories in Phase 3 and at least 2 approved vendors with services after Phase 3
 
 ### Authentication & Accounts (Phase 1)
 
-- [ ] **AUTH-01**: User can register as a customer with name, email, phone, and password
-- [ ] **AUTH-02**: User can register as a vendor and is routed to the vendor area, never the customer dashboard (the onboarding wizard itself is VEND-01, Phase 2)
+- [ ] **AUTH-01**: User can register as a `marketplace` account (client path) with name, normalized lowercase email, E.164 phone, and password
+- [ ] **AUTH-02**: User can register via the vendor path (`/register/vendor`) as a `marketplace` account and is routed to the vendor onboarding area after email verification, never the customer dashboard (the onboarding wizard itself is VEND-01, Phase 2)
 - [ ] **AUTH-03**: User can log in with email and password and log out
 - [ ] **AUTH-04**: User can reset a forgotten password via an emailed time-limited link
 - [ ] **AUTH-05**: New accounts must verify their email before reaching authenticated app pages
-- [ ] **AUTH-06**: User can verify a phone number with a 6-digit OTP that expires after 10 minutes and is rate-limited to 5 attempts
-- [ ] **AUTH-07**: Every authenticated route is authorized by a policy or gate; a customer cannot open vendor or admin routes even by typing the URL
-- [ ] **AUTH-08**: User can update name, email, phone, and password from a settings page
+- [ ] **AUTH-06**: User can verify a phone number with a 6-digit OTP that expires after 10 minutes and is rate-limited to 5 attempts; changing the phone number clears `phone_verified_at`
+- [ ] **AUTH-07**: Every authenticated route is authorized by middleware, policy, or gate; `marketplace` users cannot open `admin` or `support` routes (403); `marketplace` users without a `vendor_profiles` row are redirected to vendor onboarding instead of accessing vendor workspace routes; `staff` users cannot access `customer` or `vendor` routes (403); `staff` users must have confirmed 2FA (`EnsureStaffTwoFactorEnabled`) before reaching `/admin/*` or `/support/*`
+- [ ] **AUTH-08**: User can update name, email, phone, and password from a settings page (uniqueness enforced on normalized email and E.164 phone; email change clears `email_verified_at` and phone change clears `phone_verified_at`)
 - [ ] **AUTH-09**: User can manage saved service addresses (label, address line, area, district, default flag)
-- [ ] **AUTH-10**: Suspended or banned accounts are blocked at login with a clear reason
+- [ ] **AUTH-10**: Suspended or banned accounts are blocked at login with a clear reason, and `CheckAccountStatus` immediately invalidates active sessions (`remember_token` + `sessions` rows) on suspend/ban (verified in Phase 1 and wired to admin actions in Phase 8 `TRST-05`)
+- [ ] **AUTH-11**: An existing authenticated client (`marketplace` user without a `vendor_profiles` row) can become a vendor using the same account, email, and phone via a "Become a Vendor" entry point leading directly to vendor onboarding (no second registration)
+- [ ] **AUTH-12**: A vendor (`marketplace` user with a `vendor_profiles` row) can seamlessly use all client features (`/customer/*`, search, booking, favorites, reviews) on the same account with workspace navigation links; self-dealing (booking, reviewing, or favoriting their own `vendor_profiles` row) is blocked server-side
 
 ### Vendor Profiles & Verification (Phase 2)
 
-- [ ] **VEND-01**: Vendor can complete Phase 2 onboarding (business info → service area → verification documents → submit), save progress, and reach pending review; service and availability steps are added in Phases 3 and 5
+- [ ] **VEND-01**: Any verified `marketplace` user (new vendor-path signup or existing client clicking "Become a Vendor") can complete Phase 2 onboarding (business info → service area → verification documents → submit), save progress, and reach pending review; **phone verification (`phone_verified_at`) is required before final submission**; service and availability steps are added in Phases 3 and 5
 - [ ] **VEND-02**: Vendor profile stores business name, unique slug, bio, photo, years of experience, and city/district
 - [ ] **VEND-03**: Vendor can upload verification documents (NID, trade license, certification) as images or PDFs
-- [ ] **VEND-04**: Uploaded documents are stored on a private disk and are downloadable only by the owning vendor and admins
+- [ ] **VEND-04**: Uploaded documents are stored on a private disk and are downloadable only by the owning vendor and admins (with `verify-vendors` permission); every read writes a `document.viewed` row to `audit_logs`
 - [ ] **VEND-05**: Vendor profile has a verification lifecycle: `pending` → `approved` or `rejected` with a required rejection reason
 - [ ] **VEND-06**: Vendor sees a persistent "verification pending" state and cannot accept bookings until approved
 - [ ] **VEND-07**: Approved vendors display a verified badge on their public profile and in search results
@@ -60,7 +62,7 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 - [ ] **SRCH-04**: Search results expose a map view showing vendor locations for the current result set
 - [ ] **SRCH-05**: Vendor public profile shows services and portfolio
 - [ ] **SRCH-06**: Home page features featured vendors and the category grid
-- [ ] **SRCH-07**: Customer can save and unsave a vendor as a favorite
+- [ ] **SRCH-07**: Customer (including a dual-role vendor booking others) can save and unsave another vendor as a favorite; self-favoriting own `vendor_profiles` row is rejected
 - [ ] **SRCH-08**: Customer can view a list of saved vendors
 - [ ] **SRCH-09**: Search endpoints are rate-limited and handle empty or invalid filters without erroring
 - [ ] **SRCH-10** (Phase 5): Public vendor profiles show current availability, and visitors can filter search results to vendors with a genuinely free slot on a selected date
@@ -82,20 +84,23 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 - [ ] **BOOK-12**: Booking reminders are queued and sent before the appointment, and skip cancelled bookings
 - [ ] **BOOK-13**: Both parties see a booking timeline of status changes with who changed it and when
 
-### Payments (Phase 6) — payment flow provisional, to be discussed during the build
+### Payments (Phase 6) — Platform-Managed Merchant Collection
+
+Full architecture, SSLCommerz research, edge cases, and payout strategy live in `.planning/PAYMENT-LIFECYCLE-DESIGN.md`.
 
 - [ ] **PAY-01**: Customer can pay for a booking through the SSLCommerz sandbox and returns to a verified success or failure page
-- [ ] **PAY-02**: Gateway callbacks are validated server-side; an unverified callback can never mark a booking paid
-- [ ] **PAY-03**: A booking is paid in full after the vendor accepts it (same rule for every pricing model — fixed, hourly, and quote), before the vendor is notified to start work
-- [ ] **PAY-04**: The vendor's share is sent only after the job is validated as done, with platform commission deducted by admin
-- [ ] **PAY-05**: Platform commission is computed per payment from configuration and stored on the payment record
-- [ ] **PAY-06**: A payment failure or gateway timeout leaves the booking unpaid and shows a retry path with no duplicate charge
-- [ ] **PAY-07**: Each successful payment produces a downloadable PDF invoice/receipt with a unique number
-- [ ] **PAY-08**: Admin can refund a payment in full or in part, and the refund is recorded against the original payment
-- [ ] **PAY-09**: A cancelled booking that qualifies under policy triggers a refund without manual admin action
-- [ ] **PAY-10**: Vendor can see a payout ledger of settled earnings net of commission and fees
-- [ ] **PAY-11**: Admin can mark a payout period as paid and the ledger records it
-- [ ] **PAY-12**: All payment state changes are written to the audit log
+- [ ] **PAY-02**: Gateway callbacks are validated server-side (raw-POST `verify_sign` + Order Validation API + exact integer poisha `amount` vs `store_amount` separation + `payment_events` UNIQUE `event_key`); excess captures (`duplicate_captured`, `captured_after_expiry`) auto-refund
+- [ ] **PAY-03**: Vendor accepts first (`awaiting_payment`), locking final price for fixed/hourly/quote; customer pays within `payment_window_hours` to transition to `confirmed` and notify vendor; unpaid bookings expire with a 5-minute grace buffer
+- [ ] **PAY-04**: Completion is verified via 6-digit Arrival OTP (+ `photo_fallback`), vendor proof, and client confirm or 48h auto-verify; earnings post to signed `vendor_ledger_entries` and enter weekly payout batches after risk-tiered holds (3/7/14 days)
+- [ ] **PAY-05**: Platform commission is snapshotted at capture (`commission_rate_snapshot`, `platform_fee`); partial refunds compute proportional commission reversals and allocate MDR per fault policy
+- [ ] **PAY-06**: A payment failure or gateway timeout leaves the booking unpaid with a retry path (new `tran_id`); `sslcommerz:reconcile` recovers missed webhooks via Transaction Query API with backoff
+- [ ] **PAY-07**: Each successful payment emits an immutable sequential PDF invoice, and each confirmed refund emits a linked sequential PDF credit note (`credit_notes`) — never overwrite issued invoices
+- [ ] **PAY-08**: Refunds run via async outbox (`refund_pending → refund_processing → refund_succeeded|refund_failed`) with `SUM(active refunds) <= original.amount` locked; maker-checker approval required above `payout_approval_threshold`
+- [ ] **PAY-09**: A cancelled booking that qualifies under policy triggers an automated refund (operating across both `full` and `supplemental` payments for the booking)
+- [ ] **PAY-10**: Vendor sees signed `vendor_ledger_entries` (credits, fees, holds, negative carry-forward deficits) and manages encrypted/masked `vendor_payout_accounts` (password + Phone OTP + 48h cooling + old-contact alert)
+- [ ] **PAY-11**: Admin aggregates eligible ledger credits into weekly `vendor_payouts` batches with maker-checker approval and `held_compliance` fraud freeze (simulated ledger in v1; bKash/Nagad/BEFTN/NPSB in v2)
+- [ ] **PAY-12**: All payment state changes, gateway events, and payout transitions are written to immutable logs (`payment_events` and `audit_logs`)
+- [ ] **PAY-13**: On-site scope changes are handled via in-platform `booking_change_orders` requiring client approval and supplemental gateway payment (`payments.type = supplemental`)
 
 ### Reviews & Ratings (Phase 7)
 
@@ -152,7 +157,7 @@ Requirements for the first release. Each maps to exactly one roadmap phase.
 
 ### Localization & Vendor Analytics (Phase 10)
 
-- [ ] **I18N-01**: Every UI string is served from translation files with English and Bangla locales
+- [ ] **I18N-01**: Every user-facing English string uses `{{ __('English text') }}` / `__('English text', [...])` from Phase 1 onward, with Bangla translations served from a single `lang/bn.json` file (untranslated strings fall back to English)
 - [ ] **I18N-02**: User can switch language and the choice persists on their account
 - [ ] **I18N-03**: Dates, times, currency amounts, and numbers render correctly per locale
 - [ ] **I18N-04**: SMS templates and PDF invoices render in the recipient's locale
@@ -178,7 +183,7 @@ Deferred, tracked, not in the current roadmap.
 ### Platform
 
 - **PLAT-06**: Social login (Google/Facebook)
-- **PLAT-07**: Two-factor authentication for vendors and admins
+- **PLAT-07**: Two-factor authentication for `marketplace` users and vendors (optional or enforced; `staff` 2FA is already mandatory in v1 Phase 1)
 - **PLAT-08**: Public API versioning for a future native app
 
 ### AI
@@ -203,13 +208,13 @@ Deferred, tracked, not in the current roadmap.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | PLAT-01 … PLAT-05 | Phase 1 | Pending |
-| AUTH-01 … AUTH-10 | Phase 1 | Pending |
+| AUTH-01 … AUTH-12 | Phase 1 | Pending |
 | VEND-01 … VEND-10 | Phase 2 | Pending |
 | CATL-01 … CATL-08 | Phase 3 | Pending |
 | SRCH-01 … SRCH-09 | Phase 4 | Pending |
 | SRCH-10 | Phase 5 | Pending |
 | BOOK-01 … BOOK-13 | Phase 5 | Pending |
-| PAY-01 … PAY-12 | Phase 6 | Pending |
+| PAY-01 … PAY-13 | Phase 6 | Pending |
 | REVW-01 … REVW-08 | Phase 7 | Pending |
 | SRCH-11 | Phase 7 | Pending |
 | MSG-01 … MSG-09 | Phase 7 | Pending |
@@ -220,11 +225,11 @@ Deferred, tracked, not in the current roadmap.
 | ANLY-01 … ANLY-06 | Phase 10 | Pending |
 
 **Coverage:**
-- v1 requirements: 120 total
-- Mapped to phases: 120
+- v1 requirements: 123 total
+- Mapped to phases: 123
 - Unmapped: 0
 
 ---
 
 *Requirements defined: 2026-12-14*
-*Last updated: 2026-12-15 — frontend requirements updated to Blade templates, plain HTML/CSS, and Tailwind 4*
+*Last updated: 2026-12-23 — aligned AUTH-11/AUTH-12 traceability, hardened Phase 6 payments (PAY-01..PAY-13), and verified 123 total v1 requirements.*

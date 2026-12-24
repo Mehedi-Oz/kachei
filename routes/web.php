@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Admin\VerificationQueueController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -9,29 +11,32 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::view('/', 'client-vendor.home')->name('public.home');
+Route::view('/', 'public.home')->name('public.home');
 
-Route::get('/home', fn(Request $request) => redirect()->route($request->user()->redirectHomeRoute()))
+Route::get('/home', fn (Request $request) => redirect()->route($request->user()->redirectHomeRoute()))
     ->middleware(['auth'])
     ->name('home');
 
-Route::view('/customer', 'client-vendor.dashboard.customer')->name('customer.dashboard');
-Route::view('/vendor', 'client-vendor.dashboard.customer')->name('vendor.dashboard');
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [RegisterController::class, 'createCustomer'])->name('register.customer.show');
+    Route::post('/register', [RegisterController::class, 'storeCustomer'])
+        ->middleware('throttle:register')
+        ->name('register.customer.store');
+    Route::post('/register/vendor', [RegisterController::class, 'storeVendor'])
+        ->middleware('throttle:register')
+        ->name('register.vendor.store');
+});
+
+Route::get('/register/vendor', [RegisterController::class, 'createVendor'])->name('register.vendor.show');
+
+Route::view('/customer', 'customer.dashboard')->name('customer.dashboard');
+Route::view('/vendor', 'vendor.dashboard')->name('vendor.dashboard');
 
 /*
 |--------------------------------------------------------------------------
 | Support
 |--------------------------------------------------------------------------
 */
-
-Route::view('/support/login', 'support.auth.login')
-    ->name('support.login');
-
-Route::view('/support/forgot-password', 'support.auth.forgot-password')
-    ->name('support.password.request');
-
-Route::view('/support/activate', 'support.auth.activate')
-    ->name('support.activate');
 
 Route::view('/support', 'support.dashboard')->name('support.dashboard');
 
@@ -41,19 +46,8 @@ Route::view('/support', 'support.dashboard')->name('support.dashboard');
 |--------------------------------------------------------------------------
 */
 
-Route::view('/admin/login', 'admin.auth.login')
-    ->name('admin.login');
-
-Route::view('/admin/forgot-password', 'admin.auth.forgot-password')
-    ->name('admin.password.request');
-
-Route::view('/admin/activate', 'admin.auth.activate')
-    ->name('admin.activate');
-
-Route::view('/admin/setup', 'admin.auth.initial-setup')
-    ->name('admin.setup');
-
 Route::view('/admin', 'admin.dashboard')->name('admin.dashboard');
 
-Route::view('/admin/reauthenticate', 'admin.auth.reauth')
-    ->name('admin.reauthenticate');
+Route::get('/admin/verifications', [VerificationQueueController::class, 'index'])->name('admin.verifications.index');
+Route::get('/admin/verifications/{vendor}', [VerificationQueueController::class, 'show'])->name('admin.verifications.show');
+Route::get('/admin/verifications/{vendor}/documents/{document}', [VerificationQueueController::class, 'document'])->name('admin.verifications.document');

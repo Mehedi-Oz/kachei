@@ -1,28 +1,96 @@
 /* ==========================================================================
-   Kachei — Admin tokens (Forest-deep, severe)
+   Kachei — Admin tokens (Soot & lime)
 
-   Two rules this file exists to enforce:
-
-   1. Admin owns the dark surface. The shared palette stays, but the page sits
-      on primary-deep and the status colours are re-tuned to stay legible
-      there — they are the only colour on Admin.
-   2. Buttons tighten. Severity comes from colour, not geometry.
+   Admin uses its own visual identity, separate from the emerald + amber
+   Client & Vendor dashboard: near-black surfaces, white ink and one lime
+   accent. Flat colour, thin borders and mono numerals for data — no
+   gradients, no glow, no violet.
    ========================================================================== */
 
 :root {
     --chrome-height: 56px;
-    --sidebar-width: 220px;
+    --sidebar-width: 248px;
 
     /* surfaces for anything hand-written or inline-styled */
-    --surface-page: #173a30;
-    --surface-card: #1d4237;
-    --surface-secondary: #214b3e;
-    --text-primary: #f7f7f2;
-    --border-line: rgb(247 247 242 / 12%);
-    --border-strong: rgb(247 247 242 / 22%);
+    --surface-page: #0f0f0f;
+    --surface-card: #1a1a1a;
+    --surface-secondary: #222222;
+    --text-primary: #ffffff;
+    --border-line: #2b2b2b;
+    --border-strong: #3a3a3a;
+}
 
-    /* status, re-tuned for a dark surface; meaning stays identical */
-    --color-success: #8fd0a8;
-    --color-warning: #e6b56a;
-    --color-danger: #e79a8c;
+@theme {
+    /* ------------------------------------------------------------ surfaces */
+    --color-canvas: #0f0f0f;
+    --color-bg: #121212;
+    --color-warm: #1a1a1a;
+    --color-on-warm: #ffffff;
+    --color-soft: #222222;
+    --color-on-soft: #ffffff;
+    --color-border: #2b2b2b;
+    --color-border-warm: #3a3a3a;
+    --color-border-input: #5f5f5f;
+    --color-ink: #ffffff;
+    --color-body: #c4c4c4;
+    --color-muted: #8f8f8f;
+    --color-ink-secondary: #c4c4c4;
+    --color-surface: #1a1a1a;
+    --color-on-surface: #ffffff;
+    --color-surface-secondary: #222222;
+    --color-on-surface-secondary: #ffffff;
+    --color-outline: #333333;
+    --color-outline-variant: #262626;
+
+    /* -------------------------------------------------------- lime primary */
+    --color-primary: #dafa9c;
+    --color-on-primary: #0f0f0f;
+    --color-primary-hover: #c8f07e;
+    --color-primary-dark: #0f0f0f;
+    --color-on-primary-dark: #ffffff;
+    --color-primary-deep: #111111;
+    --color-on-primary-deep: #ffffff;
+    --color-leaf: #2a2a2a;
+    --color-focus: #dafa9c;
+
+    --color-lime-50: #1d2215;
+    --color-on-lime-50: #dafa9c;
+    --color-lime-100: #2a3019;
+    --color-on-lime-100: #dafa9c;
+    --color-lime-200: #3b4424;
+
+    /* ------------------------------------------------------- accent aliases */
+    --color-accent: #dafa9c;
+    --color-on-accent: #0f0f0f;
+    --color-accent-hover: #c8f07e;
+    --color-accent-active: #b6e065;
+    --color-accent-tint: #242a18;
+    --color-on-accent-tint: #dafa9c;
+    --color-highlight: #dafa9c;
+    --color-on-highlight: #0f0f0f;
+
+    /* ------------------------------------------------------------ feedback */
+    --color-success: #8fe3a4;
+    --color-on-success: #0f0f0f;
+    --color-success-tint: #16261b;
+    --color-on-success-tint: #9be9b0;
+    --color-warning: #f2c46d;
+    --color-on-warning: #0f0f0f;
+    --color-warning-tint: #2a2112;
+    --color-on-warning-tint: #f2c46d;
+    --color-danger: #ff9385;
+    --color-on-danger: #0f0f0f;
+    --color-danger-tint: #2d1715;
+    --color-error: #ff9385;
+    --color-on-error: #0f0f0f;
+
+    /* -------------------------------------------------------------- shape */
+    --radius-panel: 20px;
+    --radius-panel-sm: 16px;
+    --radius-card: 12px;
+    --radius-control: 10px;
+
+    /* ------------------------------------------------------------- shadow */
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+    --shadow-md: 0 2px 6px rgb(0 0 0 / 45%);
 }

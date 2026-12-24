@@ -9,6 +9,9 @@
 
 @source '../../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../../storage/framework/views/*.php';
+@source '../../views/customer/**/*.blade.php';
+@source '../../views/vendor/**/*.blade.php';
+@source '../../views/components/*.blade.php';
 @source '../../views/client-vendor/**/*.blade.php';
 @source '../../views/components/client-vendor/**/*.blade.php';
 
@@ -16,3 +19,4 @@
 @import 'tokens.css';
 @import 'landing.css';
 @import 'auth.css';
+@import 'dashboard.css';

@@ -1,0 +1,215 @@
+/* ==========================================================================
+   Kachei — Admin verification queue
+
+   The queue and the review screen. Same soot ground as the dashboard: flat
+   cards, thin borders, mono numerals, one lime accent. Scoped to
+   body[data-page='admin'].
+   ========================================================================== */
+
+/* ------------------------------------------------------------- queue table */
+
+.verify-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.verify-table thead th {
+    padding: 0 16px 10px;
+    text-align: left;
+    font-family: var(--font-label);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    white-space: nowrap;
+}
+
+.verify-table thead th:last-child {
+    text-align: right;
+}
+
+.verify-table tbody td {
+    padding: 16px;
+    border-top: 1px solid var(--color-border);
+    vertical-align: middle;
+}
+
+.verify-table tbody tr {
+    transition: background-color 140ms ease;
+}
+
+.verify-table tbody tr:hover {
+    background-color: #1f1f1f;
+}
+
+.verify-table tbody tr:focus-within {
+    background-color: #1f1f1f;
+}
+
+/* Overdue rows get a left marker instead of a loud background. */
+.verify-table tbody tr[data-overdue='true'] td:first-child {
+    box-shadow: inset 2px 0 0 var(--color-warning);
+}
+
+.verify-table .cell-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------- review screen */
+
+.verify-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+@media (min-width: 1280px) {
+    .verify-rail {
+        position: sticky;
+        top: 92px;
+    }
+}
+
+/* Document facsimiles sit on their own frame so the paper edge reads. */
+.doc-frame {
+    display: block;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--color-border);
+    background:
+        repeating-conic-gradient(#171717 0% 25%, #131313 0% 50%) 50% / 22px 22px;
+}
+
+.doc-frame img {
+    display: block;
+    width: 100%;
+    height: 232px;
+    object-fit: contain;
+    transition: transform 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.doc-frame:hover img {
+    transform: scale(1.015);
+}
+
+.doc-frame:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+}
+
+/* Full-size document viewer: the file gets the whole frame. */
+.doc-viewer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background:
+        repeating-conic-gradient(#171717 0% 25%, #131313 0% 50%) 50% / 22px 22px;
+}
+
+.doc-viewer img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 320px);
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* Decision panel state changes should not jump the layout. */
+.verify-action {
+    transition:
+        background-color 150ms ease,
+        border-color 150ms ease,
+        color 150ms ease,
+        opacity 150ms ease;
+}
+
+.verify-action[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* Reason fields read as controls, not as prose. */
+.verify-field {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-warm);
+    background-color: #131313;
+    padding: 10px 12px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--color-ink);
+}
+
+.verify-field::placeholder {
+    color: var(--color-muted);
+}
+
+.verify-field:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 2px rgb(218 250 156 / 25%);
+}
+
+.verify-field:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+textarea.verify-field {
+    min-height: 88px;
+    resize: vertical;
+}
+
+/* Timeline dots line up with their text without extra markup. */
+.verify-timeline {
+    position: relative;
+    padding-left: 24px;
+}
+
+.verify-timeline::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 5px;
+    width: 1px;
+    background-color: var(--color-border);
+}
+
+.verify-timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    border: 2px solid #1a1a1a;
+    background-color: var(--color-border-warm);
+}
+
+.verify-timeline-item[data-tone='decision']::before {
+    background-color: var(--color-primary);
+}
+
+.verify-timeline-item[data-tone='rejected']::before {
+    background-color: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .doc-frame img,
+    .verify-action {
+        transition: none;
+    }
+
+    .doc-frame:hover img {
+        transform: none;
+    }
+}

@@ -1,8 +1,8 @@
 /* ==========================================================================
    Kachei — Admin surface (entry point)
 
-   Forest-deep severity: dark surface, paper text, no decorative accent, no
-   photography, minimal motion.
+   Indigo & Cyan console: deep indigo chrome, cool lavender canvas and a cyan
+   accent. No photography, minimal motion.
    ========================================================================== */
 
 @import 'tailwindcss';
@@ -14,3 +14,5 @@
 
 @import '../base/tokens.css';
 @import 'tokens.css';
+@import 'dashboard.css';
+@import 'verifications.css';

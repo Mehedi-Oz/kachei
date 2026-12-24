@@ -1,9 +1,14 @@
-<x-support.layouts.app title="Support workspace | Kachei" body="bg-sand-paper text-on-sand-paper">
-    <!-- Plain Support Workspace Top Bar (no search bar) -->
+@extends('layouts.support', [
+    'title' => 'Support workspace | Kachei',
+    'body' => 'bg-sand-paper text-on-sand-paper',
+])
+
+@section('content')
+<!-- Plain Support Workspace Top Bar (no search bar) -->
       <header class="sticky top-0 z-20 w-full bg-surface text-on-surface border-b border-outline">
         <div class="w-full max-w-7xl mx-auto px-page-margin min-h-14 py-gutter-xs flex items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-gutter-sm">
-            <x-brand.logo class="h-5 w-auto" sizes="5rem" />
+            <x-brand-logo class="h-5 w-auto" sizes="5rem" />
             <span class="font-label text-label-sm text-ink-secondary" data-design-text-token="label-sm">Support</span>
           </div>
     
@@ -133,4 +138,4 @@
           <span data-design-text-token="label-sm">Account</span>
         </button>
       </nav>
-</x-support.layouts.app>
+@endsection

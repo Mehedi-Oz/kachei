@@ -114,7 +114,7 @@ const translate = (page, locale) => {
             btn.classList.toggle('shadow-sm', active);
             btn.classList.toggle('text-white/75', !active);
             btn.classList.toggle('hover:text-white', !active);
-        } else {
+        } else if (page !== 'dashboard') {
             btn.classList.toggle('bg-surface', active);
             btn.classList.toggle('text-on-surface', active);
             btn.classList.toggle('text-muted', !active);
@@ -191,16 +191,92 @@ onReady(() => {
             input.type = hidden ? 'text' : 'password';
             btn.setAttribute('aria-label', hidden ? 'Hide password' : 'Show password');
 
-            const icon = $('.material-symbols-outlined', btn);
-            if (icon) {
-                icon.textContent = hidden ? 'visibility_off' : 'visibility';
+            $$('[data-password-icon]', btn).forEach((icon) => {
+                icon.toggleAttribute('hidden', icon.dataset.passwordIcon !== (hidden ? 'hide' : 'show'));
+            });
+        });
+    });
+});
+
+/* --------------------------------------------------- verify banner */
+
+onReady(() => {
+    document.addEventListener('click', (event) => {
+        const trigger = event.target instanceof Element ? event.target.closest('[data-verify-dismiss]') : null;
+        if (trigger === null) {
+            return;
+        }
+
+        const banner = trigger.closest('[data-verify-banner]');
+        if (banner instanceof HTMLElement) {
+            banner.remove();
+        }
+    });
+});
+
+/* ------------------------------------------------ verification uploads */
+
+onReady(() => {
+    const forms = $$('[data-verify-documents]');
+    if (!forms.length) {
+        return;
+    }
+
+    const noneLabel = dict('dashboard', readLocale()).verify_doc_none || 'No file chosen';
+
+    forms.forEach((form) => {
+        const pending = form.parentElement?.querySelector('[data-verify-documents-pending]') ?? null;
+        const submit = $('[data-verify-documents-submit]', form);
+        const inputs = $$('[data-verify-file]', form);
+
+        inputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                const label = input.closest('label');
+                const name = $('[data-verify-file-name]', label ?? form);
+
+                if (name === null) {
+                    return;
+                }
+
+                const file = input.files instanceof FileList ? input.files[0] : null;
+
+                /* The picked name replaces the placeholder, so the i18n pass
+                   must not paint over it on a later language switch. */
+                if (file) {
+                    name.textContent = file.name;
+                    name.removeAttribute('data-i18n');
+                    label?.classList.add('border-primary/60', 'bg-mint-50/60');
+                } else {
+                    name.textContent = noneLabel;
+                    name.setAttribute('data-i18n', 'verify_doc_none');
+                    label?.classList.remove('border-primary/60', 'bg-mint-50/60');
+                }
+            });
+        });
+
+        submit?.addEventListener('click', () => {
+            const hasFile = inputs.some((input) => input.files instanceof FileList && input.files.length > 0);
+
+            /* Presentation only: nothing is posted until the backend lands,
+               so the confirmation appears without a round trip. */
+            if (!hasFile) {
+                const hint = $('[data-verify-doc-hint]', form);
+
+                if (hint instanceof HTMLElement) {
+                    hint.hidden = false;
+                }
+
+                return;
             }
+
+            form.setAttribute('hidden', '');
+            pending?.removeAttribute('hidden');
+            pending?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
         });
     });
 });
 
 /* ---------------------------------------------------------- OTP groups */
-
 onReady(() => {
     $$('[data-otp-group]').forEach((group) => {
         const boxes = $$('input[data-otp-box]', group);
@@ -389,7 +465,7 @@ onReady(() => {
         return;
     }
 
-    const controls = $$('[data-nav-item], [data-mob-item]');
+    const controls = $$('[data-nav-item], [data-mob-item], [data-nav-link]');
     const title = $('#section-title');
     const subtitle = $('#section-subtitle');
 
@@ -397,25 +473,35 @@ onReady(() => {
 
     /* Each surface picks its own active/idle treatment, so Admin can stay dark
        and Client & Vendor can keep the sage chip. Defaults match the client
-       surface, which is the one with the most pages. */
+       surface, which is the one with the most pages. The redesigned
+       dashboards style their nav from aria-current in dashboard.css, so they
+       skip the utility toggles entirely. */
     const classList = (value, fallback) =>
         (value ?? fallback).split(/\s+/).filter(Boolean);
 
+    const isTokenDrivenNav = (control) =>
+        control.classList.contains('dashboard-nav-item') ||
+        control.classList.contains('dashboard-tab');
+
     const paint = (control, active) => {
-        const sidebar = control.hasAttribute('data-nav-item');
+        if (!isTokenDrivenNav(control)) {
+            const sidebar = control.hasAttribute('data-nav-item');
 
-        classList(
-            sidebar ? control.dataset.navActive : control.dataset.mobActive,
-            sidebar ? 'bg-accent-soft text-on-accent-soft' : 'text-primary',
-        ).forEach((name) => control.classList.toggle(name, active));
+            classList(
+                sidebar ? control.dataset.navActive : control.dataset.mobActive,
+                sidebar ? 'bg-accent-soft text-on-accent-soft' : 'text-primary',
+            ).forEach((name) => control.classList.toggle(name, active));
 
-        classList(
-            sidebar ? control.dataset.navIdle : control.dataset.mobIdle,
-            sidebar ? 'text-ink-secondary' : 'text-muted',
-        ).forEach((name) => control.classList.toggle(name, !active));
+            classList(
+                sidebar ? control.dataset.navIdle : control.dataset.mobIdle,
+                sidebar ? 'text-ink-secondary' : 'text-muted',
+            ).forEach((name) => control.classList.toggle(name, !active));
+        }
 
         control.setAttribute('aria-current', active ? 'page' : 'false');
     };
+
+    let activeKey = panels[0].dataset.dashboardPanel;
 
     const activate = (key) => {
         const match = panels.find((panel) => panel.dataset.dashboardPanel === key);
@@ -423,10 +509,11 @@ onReady(() => {
             return;
         }
 
+        activeKey = key;
         panels.forEach((panel) => panel.toggleAttribute('hidden', panel !== match));
 
         controls.forEach((control) => {
-            const target = control.dataset.navItem ?? control.dataset.mobItem;
+            const target = control.dataset.navItem ?? control.dataset.mobItem ?? control.dataset.navLink;
             paint(control, target === key);
         });
 
@@ -460,7 +547,18 @@ onReady(() => {
     };
 
     controls.forEach((control) => {
+        if (control.tagName === 'A') {
+            return;
+        }
+
         control.addEventListener('click', () => activate(control.dataset.navItem ?? control.dataset.mobItem));
+    });
+
+    window.addEventListener('hashchange', () => {
+        const next = window.location.hash.replace('#', '');
+        if (next && panels.some((panel) => panel.dataset.dashboardPanel === next)) {
+            activate(next);
+        }
     });
 
     $$('[data-nav-target]').forEach((item) => {
@@ -474,6 +572,8 @@ onReady(() => {
     const initial = hash && panels.some((panel) => panel.dataset.dashboardPanel === hash) ? hash : panels[0].dataset.dashboardPanel;
 
     activate(initial);
+
+    document.addEventListener('kachei:language', () => activate(activeKey));
 });
 
 /* ------------------------------------------ landing: hero search & filters */
@@ -745,8 +845,8 @@ onReady(() => {
     });
 });
 
-/* ------------------------------------- landing: vendor / customer panels
-   Sign-in and create-account toggle between a customer and a vendor pane.
+/* ------------------------------------- registration: customer / vendor path
+   Only registration keeps the role toggle. Sign-in is a single unified form.
    -------------------------------------------------------------------------- */
 
 onReady(() => {
@@ -757,18 +857,13 @@ onReady(() => {
 
     const page = pageKey();
     const shell = $('[data-auth-shell]');
-    const roleUrl = (role) => {
-        const base = window.location.pathname.replace(/#.*$/, '');
-        return `${base}?role=${encodeURIComponent(role)}`;
-    };
+    const form = $('[data-register-form]');
+    const loginLink = $('[data-auth-login-link]');
 
     const setRole = (role) => {
         $$('[data-role-btn]').forEach((btn) => {
             const active = btn.dataset.roleBtn === role;
             btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            btn.classList.toggle('bg-secondary', active);
-            btn.classList.toggle('text-on-secondary', active);
-            btn.classList.toggle('text-ink-secondary', !active);
         });
 
         $$('[data-role-pane]').forEach((pane) => {
@@ -779,19 +874,18 @@ onReady(() => {
             block.toggleAttribute('hidden', block.dataset.roleOnly !== role);
         });
 
-        $$('[data-role-link]').forEach((link) => {
-            link.href = roleUrl(role);
-        });
+        if (form && shell) {
+            const action = role === 'vendor' ? shell.dataset.registerVendorUrl : shell.dataset.registerUrl;
+            if (action) {
+                form.action = action;
+            }
+        }
 
-        if (shell) {
-            $$('[data-auth-mode-tab], [data-auth-mode-link]').forEach((link) => {
-                const mode = link.dataset.authModeTab ?? link.dataset.authModeLink;
-                const base = mode === 'register' ? shell.dataset.authRegisterUrl : shell.dataset.authLoginUrl;
-
-                if (base) {
-                    link.href = role === 'vendor' ? `${base}?role=vendor` : base;
-                }
-            });
+        if (loginLink && shell) {
+            const href = role === 'vendor' ? shell.dataset.authLoginVendorUrl : shell.dataset.authLoginUrl;
+            if (href) {
+                loginLink.href = href;
+            }
         }
 
         document.documentElement.dataset.role = role;
@@ -802,8 +896,8 @@ onReady(() => {
         btn.addEventListener('click', () => setRole(btn.dataset.roleBtn));
     });
 
-    const params = new URLSearchParams(window.location.search);
-    setRole(params.get('role') === 'vendor' ? 'vendor' : 'customer');
+    const initialRole = shell?.dataset.initialRole === 'vendor' ? 'vendor' : 'customer';
+    setRole(initialRole);
 });
 
 /* --------------------------------------------------- multi-step auth flows

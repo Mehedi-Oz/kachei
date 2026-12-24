@@ -32,7 +32,7 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 - [ ] Admin-managed category tree and vendor service catalog with fixed / hourly / quote pricing
 - [ ] Search and discovery with filters, sorting, map view, and saved vendors
 - [ ] Booking lifecycle with vendor accept/decline/reschedule, availability, recurring sessions, reminders, and anti-self-dealing guards (`client_id !== vendor.user_id`)
-- [ ] Upfront booking payments with platform commission, invoices, refunds, and a payout ledger (payment flow provisional — see Phase 6)
+- [ ] Upfront booking payments (platform-managed merchant collection) with commission snapshot, change orders, invoices, refunds, chargeback handling, and a scheduled payout ledger (see `.planning/PAYMENT-LIFECYCLE-DESIGN.md`)
 - [ ] Verified-booking-only reviews with vendor responses and admin moderation
 - [ ] Per-booking chat, in-app notifications, email and SMS for critical events
 - [ ] Admin dashboard: verification queue, disputes, user management, audit log (including document read-access logs), platform analytics
@@ -54,7 +54,7 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 
 ## Context
 
-- Greenfield application: the repo is a fresh Laravel 13 skeleton. Only the default `users`, `cache`, `jobs` tables exist — every domain table is new.
+- Greenfield application in early Phase 1 foundation: Laravel 13, Fortify (`^1.45`), Spatie Laravel Permission (`^8.6`), and Pest (`^5.4`) are already installed in `composer.json`. The `users` migration (with `account_type`, `intended_type`, `status`, `phone`, `locale`, etc.), Fortify 2FA columns, unused `passkeys` table, and Spatie `permission_tables` migrations exist — every domain table and feature flow is new.
 - The city model is Bangladeshi: divisions/districts/areas, BDT currency, bKash/Nagad/SSLCommerz as payment options.
 - Most users will be on mid-range Android phones over mobile data — page weight and mobile layout are first-class concerns, not polish.
 - Vendors are often low-tech: onboarding must be completable on a phone with photos taken in-app.
@@ -77,28 +77,28 @@ Full breakdown in `.planning/REQUIREMENTS.md`. High level:
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Laravel 13 + Blade templates + Tailwind 4 + minimal vanilla JS (no Inertia/Vue/React/Livewire) | Server-rendered plain HTML/CSS keeps pages fast and light on mid-range Android phones and mobile data; standard HTML forms and progressive enhancement cover availability slots, chat refresh, and maps without an SPA | Decided — approved for planning (not installed) |
-| Auth engine = Laravel Fortify (headless), screens app-owned | Login, logout, password reset, email verification, and 2FA are the flows easiest to get subtly wrong; phone OTP, account types, and suspension are the project-specific half and stay ours | Approved (not installed) |
+| Auth engine = Laravel Fortify (headless), screens app-owned | Login, logout, password reset, email verification, and 2FA are the flows easiest to get subtly wrong; phone OTP, account types, and suspension are the project-specific half and stay ours | Approved — installed (`^1.45`), wiring pending in Phase 1 |
 | Single `users` table + `account_type` (`marketplace` \| `staff`) + optional `vendor_profiles` | One identity, one `web` guard. Every `marketplace` user has client capability by default; vendor capability is a separate domain profile with verification. Eliminates duplicate accounts and gives an O(1) structural check separating consumers from staff | Approved — locked |
 | Scoped Spatie Laravel Permission (staff-only) | Used strictly for `account_type = staff` (`admin`, `support`) with 8–12 coarse permissions max (`verify-vendors`, `resolve-disputes`, `moderate-reviews`, `view-audit-log`, `manage-users`, `view-financials`, etc.). Marketplace capabilities stay in plain Eloquent + Laravel Policies, never Spatie | Approved — locked |
 | Enforced 2FA for staff via `EnsureStaffTwoFactorEnabled` | Fortify makes 2FA optional by default; middleware blocks `/admin/*` and `/support/*` until `two_factor_confirmed_at` is set (excluding setup endpoints and logout to prevent redirect loops). Optional for marketplace users | Approved — locked |
 | Two-tier suspension (`users.status` vs. `vendor_profiles.operational_status`) | Vendor-level suspension (`active` \| `suspended`) pauses vendor operations without overwriting `verification_status` or locking out client capabilities. Account-level `status` (`active` \| `suspended` \| `banned`) is enforced by `CheckAccountStatus` middleware with active session invalidation on ban | Approved — locked |
 | Shared `DomainGuard` for self-dealing prevention | Centralizes hard invariants: `staff` users cannot create `vendor_profiles`; `client_id !== vendor.user_id` for bookings, reviews, disputes, and chat; staff cannot assign or resolve disputes/verifications where they are a party | Approved — locked |
-| Private document storage + read-access audit trail | NIDs and trade licences live on a private disk only and are served via authorized controller streaming or short-lived signed URLs. `audit_logs` records both state decisions and `document_viewed` read events | Approved — locked |
-| Tailwind 4 via Vite; hand-rolled Blade components | Utility-first keeps the design system consistent; reusable Blade components with `@props` and attribute bags avoid licensing cost and fit the mobile-first plain HTML UI | Approved for planning (not installed) |
+| Private document storage + read-access audit trail | NIDs and trade licences live on a private disk only and are served via authorized controller streaming or short-lived signed URLs. `audit_logs` records both state decisions and `document.viewed` read events | Approved — locked |
+| Tailwind 4 via Vite; hand-rolled Blade components | Utility-first keeps the design system consistent; reusable Blade components with `@props` and attribute bags avoid licensing cost and fit the mobile-first plain HTML UI | Approved — Vite/Tailwind 4 wired; Phase 1+ components pending |
 | SSLCommerz sandbox as the first gateway | Hosted checkout covers bKash/Nagad/cards in one integration, and it is the common Bangladeshi default | Approved for planning (not integrated) |
 | AI flagship = Smart Vendor Matching (NDCG) | Self-contained ranking model with a real offline evaluation; no paid embedding API required to ship or measure | Approved for planning (not implemented) |
 | Money in integer poisha (BDT minor unit) | Avoids float rounding in commission and payout math | Approved for planning |
 | Simulated payout ledger, not real disbursement | Real payouts require a licensed entity; a ledger still exercises commission and reconciliation | Approved for planning |
-| Payment flow (provisional) | Customer pays at booking, vendor is notified to start work, and after completion validation admin deducts commission and sends the vendor's share | Idea only — to be discussed during the build |
+| Payment flow | Vendor accepts first (locking price) → customer pays upfront via SSLCommerz (single-merchant collection) → arrival OTP + completion proof + 48h confirm/auto-verify → hold window → scheduled payout ledger net of commission; see `.planning/PAYMENT-LIFECYCLE-DESIGN.md` | Decided — approved for planning |
 | Category tree via `parent_id` adjacency list | Depth is 2–3 levels; a closure table adds writes and complexity with no payoff | Approved for planning |
 | Map provider = Leaflet + OpenStreetMap | Free map tiles without an API key or billing account | Approved for planning (not installed) |
 | SMS uses `SmsDriver` with a log driver | Local development and tests work without a paid gateway; production adapter stays pluggable | Approved for planning (not implemented) |
 | Vendor category approval is per-category | Admins approve the categories each vendor is verified to serve | Approved for planning |
 | AI training data combines seeded history and live outcomes | Enables offline evaluation on fresh installs and can scale to real booking data | Approved for planning |
-| Default locale is English with Bangla toggle | English default with Bangla support persisted per user and session | Approved for planning |
-| Visual direction = "Sand & sage" (sand paper `#f4efe6`, deep olive `#4a5b43`, soft 20px cards, Nunito Sans) | Picked from three rendered pilots on the vendor profile plus a dense bookings table; the friendliest reading of "warm & human" that still holds up under table density | Approved — pilot lives in `resources/templates/sand-sage/` |
+| Default locale is English with Bangla toggle | English strings use `__('English text')` from Phase 1; Bangla translations live in a single `lang/bn.json` (no `lang/en/*.php` key files), with locale persisted per user and session | Approved for planning |
+| Visual direction = "Sand & sage" (app shells) + warm-cream/teal/saffron (public landing page) | Authenticated app shells retain Sand & Sage (`#f4efe6` paper, `#4a5b43` olive, `#173a30` theme-color); public landing `/` uses the Phase 00.1 60-30-10 palette (`#F6EEE5` canvas, `#0F766E` teal, `#F59E0B` saffron) per `docs/kachei_landing_page_final.md` | Approved — Phase 00.1 complete |
 | PDF engine = `mccarlosen/laravel-mpdf` | Pure PHP with OpenType complex-script shaping (`useOTL => 0xFF`) so Bangla conjuncts (যুক্তাক্ষর) render properly; DomPDF breaks Bengali text | Approved for planning (not installed) |
 
 ---
 
-*Last updated: 2026-12-21 — architecture locked: `account_type` discriminator, optional `vendor_profiles`, staff-only Spatie, enforced staff 2FA, two-tier suspension, `DomainGuard`, and private document read-access auditing.*
+*Last updated: 2026-12-23 — architecture locked: `account_type` discriminator, optional `vendor_profiles`, staff-only Spatie, enforced staff 2FA, two-tier suspension, `DomainGuard`, private document read-access auditing (`document.viewed`), and hardened payment lifecycle.*
