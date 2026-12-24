@@ -2,7 +2,6 @@ import signIn from './sign-in.json';
 import createAccount from './create-account.json';
 import resetPassword from './reset-password.json';
 import verifyContact from './verify-contact.json';
-import dashboard from './dashboard.json';
 import landing from './landing.json';
 
 /**
@@ -17,7 +16,6 @@ export const dictionaries = {
     'create-account': createAccount,
     'reset-password': resetPassword,
     'verify-contact': verifyContact,
-    dashboard: dashboard,
     landing: landing,
 };
 

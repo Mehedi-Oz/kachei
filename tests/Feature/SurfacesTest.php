@@ -176,6 +176,30 @@ it('renders the customer dashboard for a signed in user', function () {
         ->assertSee('action="'.route('logout').'"', false);
 });
 
+it('renders dashboard copy server-side without JS translation attributes', function (string $uri, array $copy) {
+    $html = $this->get($uri)->assertOk()->getContent();
+
+    expect($html)->not->toContain('data-i18n');
+
+    foreach ($copy as $text) {
+        expect($html)->toContain($text);
+    }
+})->with([
+    'customer' => ['/customer', [
+        'Your home, handled',
+        'A snapshot of your activity on Kachei.',
+        'Active bookings',
+        'Send verification email',
+    ]],
+    'vendor' => ['/vendor', [
+        'Vendor studio',
+        'Earnings snapshot',
+        'Business documents',
+        'data-verify-file-name',
+        'data-verify-file-none',
+    ]],
+]);
+
 it('renders the support dashboard with its own stylesheet', function () {
     $user = User::factory()->create();
 

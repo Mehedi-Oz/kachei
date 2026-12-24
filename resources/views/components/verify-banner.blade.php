@@ -8,18 +8,18 @@
 
     $copy = $isVendor
         ? [
-            'eyebrow' => 'Unverified vendor',
-            'title' => 'Confirm your email to start winning work',
-            'body' => 'You can browse your studio right away. Requests, payouts and customer messages unlock once your email is confirmed, and business documents are reviewed next.',
-            'cta' => 'Finish verification',
-            'later' => 'Verify later',
+            'eyebrow' => __('Unverified vendor'),
+            'title' => __('Confirm your email to start winning work'),
+            'body' => __('You can browse your studio right away. Requests, payouts and customer messages unlock once your email is confirmed, and business documents are reviewed next.'),
+            'cta' => __('Finish verification'),
+            'later' => __('Verify later'),
         ]
         : [
-            'eyebrow' => 'Unverified account',
-            'title' => 'Confirm your email to start booking',
-            'body' => 'You can explore your dashboard right away. Booking a service needs a confirmed email address, and it only takes one click.',
-            'cta' => 'Send verification email',
-            'later' => 'Verify later',
+            'eyebrow' => __('Unverified account'),
+            'title' => __('Confirm your email to start booking'),
+            'body' => __('You can explore your dashboard right away. Booking a service needs a confirmed email address, and it only takes one click.'),
+            'cta' => __('Send verification email'),
+            'later' => __('Verify later'),
         ];
 @endphp
 
@@ -40,7 +40,7 @@
                 {{ $copy['title'] }}
             </h2>
             <p class="mt-1 max-w-2xl font-body text-[13px] leading-5 text-body">
-                {{ $verificationSent ? 'A fresh verification link is on its way to ' . (auth()->user()?->email ?? 'your inbox') . '. Open it to finish setting up your account.' : $copy['body'] }}
+                {{ $verificationSent ? __('A fresh verification link is on its way to :email. Open it to finish setting up your account.', ['email' => auth()->user()?->email ?? __('your inbox')]) : $copy['body'] }}
             </p>
         </div>
     </div>
@@ -49,7 +49,7 @@
         @if ($verificationSent)
             <span class="inline-flex min-h-10 items-center justify-center gap-2 rounded-full bg-surface/80 px-4 py-2 font-label text-label-md font-semibold text-[#92400E]">
                 <x-icon name="check-circle" class="h-4 w-4" />
-                <span>Email sent</span>
+                <span>{{ __('Email sent') }}</span>
             </span>
         @elseif ($isVendor)
             <button type="button" data-nav-target="verification"

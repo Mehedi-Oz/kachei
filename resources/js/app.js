@@ -114,7 +114,7 @@ const translate = (page, locale) => {
             btn.classList.toggle('shadow-sm', active);
             btn.classList.toggle('text-white/75', !active);
             btn.classList.toggle('hover:text-white', !active);
-        } else if (page !== 'dashboard') {
+        } else {
             btn.classList.toggle('bg-surface', active);
             btn.classList.toggle('text-on-surface', active);
             btn.classList.toggle('text-muted', !active);
@@ -222,7 +222,7 @@ onReady(() => {
         return;
     }
 
-    const noneLabel = dict('dashboard', readLocale()).verify_doc_none || 'No file chosen';
+    const noneLabel = $('[data-verify-file-none]')?.textContent?.trim() || 'No file chosen';
 
     forms.forEach((form) => {
         const pending = form.parentElement?.querySelector('[data-verify-documents-pending]') ?? null;
@@ -240,15 +240,12 @@ onReady(() => {
 
                 const file = input.files instanceof FileList ? input.files[0] : null;
 
-                /* The picked name replaces the placeholder, so the i18n pass
-                   must not paint over it on a later language switch. */
+                /* The picked name replaces the placeholder until the input is cleared. */
                 if (file) {
                     name.textContent = file.name;
-                    name.removeAttribute('data-i18n');
                     label?.classList.add('border-primary/60', 'bg-mint-50/60');
                 } else {
                     name.textContent = noneLabel;
-                    name.setAttribute('data-i18n', 'verify_doc_none');
                     label?.classList.remove('border-primary/60', 'bg-mint-50/60');
                 }
             });
@@ -469,8 +466,6 @@ onReady(() => {
     const title = $('#section-title');
     const subtitle = $('#section-subtitle');
 
-    const labels = () => dict('dashboard', readLocale());
-
     /* Each surface picks its own active/idle treatment, so Admin can stay dark
        and Client & Vendor can keep the sage chip. Defaults match the client
        surface, which is the one with the most pages. The redesigned
@@ -501,15 +496,12 @@ onReady(() => {
         control.setAttribute('aria-current', active ? 'page' : 'false');
     };
 
-    let activeKey = panels[0].dataset.dashboardPanel;
-
     const activate = (key) => {
         const match = panels.find((panel) => panel.dataset.dashboardPanel === key);
         if (!match) {
             return;
         }
 
-        activeKey = key;
         panels.forEach((panel) => panel.toggleAttribute('hidden', panel !== match));
 
         controls.forEach((control) => {
@@ -517,27 +509,13 @@ onReady(() => {
             paint(control, target === key);
         });
 
-        const section = (labels().sections || {})[key] || {};
-
         if (subtitle) {
-            subtitle.textContent = section.sub ?? match.dataset.subtitle ?? '';
+            subtitle.textContent = match.dataset.subtitle ?? '';
         }
 
         if (title) {
-            title.textContent = section.title ?? match.dataset.title ?? title.textContent;
+            title.textContent = match.dataset.title ?? title.textContent;
         }
-
-        $$('[data-panel-title]', match).forEach((heading) => {
-            if (section.title) {
-                heading.textContent = section.title;
-            }
-        });
-
-        $$('[data-panel-body]', match).forEach((body) => {
-            if (section.body) {
-                body.textContent = section.body;
-            }
-        });
 
         if (key === panels[0].dataset.dashboardPanel) {
             history.replaceState(null, '', window.location.pathname);
@@ -572,8 +550,6 @@ onReady(() => {
     const initial = hash && panels.some((panel) => panel.dataset.dashboardPanel === hash) ? hash : panels[0].dataset.dashboardPanel;
 
     activate(initial);
-
-    document.addEventListener('kachei:language', () => activate(activeKey));
 });
 
 /* ------------------------------------------ landing: hero search & filters */
